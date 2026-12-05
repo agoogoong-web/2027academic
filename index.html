@@ -3,181 +3,218 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>학사일정 생성기</title>
+<title>고등학교 학사일정·시수 편성</title>
 <style>
   :root {
-    --bg: #f6f5f1;
-    --panel: #ffffff;
-    --ink: #1d2433;
-    --muted: #6b7385;
-    --line: #e3e1da;
-    --accent: #1f4e8c;
-    --accent-soft: #e6eef9;
-    --school: #ffffff;
-    --weekend: #f1f0ec;
-    --holiday: #d64545;
-    --holiday-bg: #fdecec;
-    --vacation-bg: #e8f1fb;
-    --vacation: #3a6fb0;
-    --disc-bg: #fff2dc;
-    --disc: #c27a12;
-    --exam: #7a3fb8;
-    --ceremony: #1d8a5b;
-    --event: #1f4e8c;
-    --note: #6b7385;
+    --bg: #f6f5f1; --panel: #fff; --ink: #1d2433; --muted: #6b7385; --line: #e3e1da;
+    --accent: #1f4e8c; --accent-soft: #e6eef9;
+    --weekend: #f1f0ec; --holiday: #d64545; --holiday-bg: #fdecec;
+    --vacation-bg: #e8f1fb; --vacation: #3a6fb0; --disc-bg: #fff2dc; --disc: #c27a12;
+    --exam: #7a3fb8; --exam-bg: #f1e9fa; --ceremony: #1d8a5b; --event: #1f4e8c; --note: #6b7385;
+    --auto: #1d8a5b; --auto-bg: #e4f4ec; --club: #2563b0; --club-bg: #e5eefa; --career: #c25a12; --career-bg: #fdeede;
     --radius: 10px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; }
-  body {
-    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
-    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45;
-  }
-  header.top {
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--line);
-    position: sticky; top: 0; z-index: 20;
-  }
+  body { font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45; }
+  header.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 12px 22px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 20; }
   header.top h1 { font-size: 18px; margin: 0; letter-spacing: -0.02em; }
   header.top h1 small { font-weight: 500; color: var(--muted); font-size: 13px; margin-left: 8px; }
   .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
-  button, .btn {
-    font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
-    border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap;
-  }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+    border-radius: 8px; padding: 7px 12px; cursor: pointer; white-space: nowrap; }
   button:hover { border-color: #c9c6bc; background: #fbfaf7; }
   button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   button.primary:hover { background: #183f73; }
   button.danger { color: var(--holiday); }
   button.small { padding: 4px 8px; font-size: 12px; }
-  .layout { display: grid; grid-template-columns: 340px 1fr; gap: 18px; padding: 18px 22px 40px; align-items: start; }
-  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; padding: 12px; } }
+  .layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; padding: 18px 22px 40px; align-items: start; }
+  @media (max-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr); padding: 12px; } }
   aside.settings { position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow: auto; }
   @media (max-width: 960px) { aside.settings { position: static; max-height: none; } }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
   .card h2 { font-size: 14px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
   .card h2 .step { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; }
-  .field { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .field { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 8px; margin-bottom: 8px; }
   .field label { color: var(--muted); font-size: 13px; }
   .field .hint { grid-column: 2; font-size: 11.5px; color: var(--muted); margin-top: -4px; }
-  input, select {
-    font: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; background: #fff; color: var(--ink); width: 100%; min-width: 0;
-  }
+  input, select { font: inherit; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; background: #fff; color: var(--ink); width: 100%; min-width: 0; }
   input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
   .check { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 13px; }
   .check input { width: auto; }
-  .row-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .row-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
   .muted { color: var(--muted); }
   .sep { height: 1px; background: var(--line); margin: 12px 0; }
+  h3 { font-size: 14px; margin: 0 0 8px; }
 
-  /* summary */
   .summary { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-bottom: 14px; }
-  @media (max-width: 700px) { .summary { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+  @media (max-width: 760px) { .summary { grid-template-columns: repeat(2, minmax(0,1fr)); } }
   .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; }
   .stat .k { font-size: 12px; color: var(--muted); }
   .stat .v { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
   .stat .v small { font-size: 13px; font-weight: 500; color: var(--muted); }
-  .stat.ok .v { color: var(--ceremony); }
-  .stat.bad .v { color: var(--holiday); }
+  .stat.ok .v { color: var(--ceremony); } .stat.bad .v { color: var(--holiday); }
+  .stat .mini { font-size: 12px; font-variant-numeric: tabular-nums; line-height: 1.6; }
   .bar { height: 6px; background: #eeece6; border-radius: 3px; margin-top: 6px; overflow: hidden; }
-  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .bar > i { display: block; height: 100%; }
   .warnings { margin: 0 0 14px; padding: 0; list-style: none; }
-  .warnings li { background: #fff8e6; border: 1px solid #f1dfb0; color: #7a5a10; padding: 8px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
+  .warnings li { background: #fff8e6; border: 1px solid #f1dfb0; color: #7a5a10; padding: 7px 12px; border-radius: 8px; margin-bottom: 6px; font-size: 13px; }
   .warnings li.err { background: var(--holiday-bg); border-color: #f2c4c4; color: #9b2c2c; }
+  .warnings details summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 
-  /* tabs */
-  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+  .tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); margin-bottom: 14px; overflow-x: auto; }
   .tabs button { border: none; background: none; border-radius: 0; padding: 9px 14px; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
   .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .legend i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
 
-  /* calendar */
   .months { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
   .month { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
   .month-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .month-head b { font-size: 15px; }
-  .month-head span { font-size: 12px; color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .month-head b { font-size: 15px; } .month-head span { font-size: 12px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
   .dow { text-align: center; font-size: 11px; color: var(--muted); padding: 2px 0; }
   .dow.sun { color: var(--holiday); } .dow.sat { color: var(--vacation); }
-  .day {
-    min-height: 54px; border-radius: 6px; padding: 3px 4px; font-size: 11px; cursor: pointer; position: relative;
-    background: var(--school); border: 1px solid #efeee9; overflow: hidden;
-  }
+  .day { min-height: 56px; border-radius: 6px; padding: 3px 4px; font-size: 11px; cursor: pointer; position: relative; background: #fff; border: 1px solid #efeee9; overflow: hidden; }
   .day:hover { outline: 2px solid var(--accent); outline-offset: -1px; }
   .day .n { font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
-  .day.empty { background: transparent; border: none; cursor: default; }
-  .day.empty:hover { outline: none; }
+  .day.empty { background: transparent; border: none; cursor: default; } .day.empty:hover { outline: none; }
   .day.out { background: #faf9f6; color: #b3b1aa; }
   .day.weekend { background: var(--weekend); }
-  .day.sun .n, .day.holiday .n { color: var(--holiday); }
-  .day.sat .n { color: var(--vacation); }
+  .day.sun .n, .day.holiday .n { color: var(--holiday); } .day.sat .n { color: var(--vacation); }
   .day.holiday { background: var(--holiday-bg); border-color: #f6d6d6; }
   .day.vacation { background: var(--vacation-bg); border-color: #d6e4f4; }
   .day.disc { background: var(--disc-bg); border-color: #f3dfb8; }
+  .day.swap { box-shadow: inset 0 0 0 2px var(--holiday); }
   .day .lbl { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; font-size: 10.5px; }
-  .lbl.h { color: var(--holiday); } .lbl.d { color: var(--disc); } .lbl.v { color: var(--vacation); }
+  .lbl.h { color: var(--holiday); } .lbl.d { color: var(--disc); } .lbl.v { color: var(--vacation); } .lbl.sw { color: var(--holiday); font-weight: 600; }
   .lbl.exam { color: var(--exam); font-weight: 600; } .lbl.ceremony { color: var(--ceremony); font-weight: 600; }
   .lbl.event { color: var(--event); } .lbl.note { color: var(--note); }
   .day .cnt { position: absolute; right: 4px; top: 3px; font-size: 9.5px; color: #a9a69d; font-variant-numeric: tabular-nums; }
 
-  /* tables */
   table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: 13px; }
   th, td { border-bottom: 1px solid var(--line); padding: 7px 10px; text-align: left; }
-  th { background: #faf9f6; font-weight: 600; color: var(--muted); font-size: 12px; position: sticky; top: 0; }
+  th { background: #faf9f6; font-weight: 600; color: var(--muted); font-size: 12px; }
+  .tablewrap th { position: sticky; top: 0; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-  .tablewrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: auto; max-height: 70vh; }
-  .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; border: 1px solid currentColor; }
+  td.c, th.c { text-align: center; }
+  .tablewrap { border: 1px solid var(--line); border-radius: var(--radius); overflow: auto; max-height: 72vh; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11.5px; border: 1px solid currentColor; white-space: nowrap; }
   .tag.h { color: var(--holiday); } .tag.d { color: var(--disc); } .tag.v { color: var(--vacation); }
   .tag.exam { color: var(--exam); } .tag.ceremony { color: var(--ceremony); } .tag.event { color: var(--event); } .tag.note { color: var(--note); }
-  .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  @media (max-width: 800px) { .stats-grid { grid-template-columns: 1fr; } }
+  .tag.auto { color: var(--auto); } .tag.club { color: var(--club); } .tag.career { color: var(--career); } .tag.off { color: var(--muted); }
+  .two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 14px; }
+  @media (max-width: 900px) { .two { grid-template-columns: minmax(0,1fr); } }
+  .gcards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+  @media (max-width: 1100px) { .gcards { grid-template-columns: minmax(0,1fr); } }
+  .gcard { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; }
+  .gcard table { font-size: 12.5px; } .gcard th, .gcard td { padding: 5px 6px; }
+  .gcard input.t { width: 56px; padding: 3px 5px; text-align: right; }
+  .diff.neg { color: var(--holiday); font-weight: 600; } .diff.pos { color: var(--disc); } .diff.zero { color: var(--ceremony); font-weight: 600; }
+  .cnt-low { background: var(--holiday-bg); color: #9b2c2c; font-weight: 700; }
+  .cnt-edge { background: #fff8e6; color: #7a5a10; font-weight: 600; }
 
-  /* modal */
+  /* 주간 교시표 */
+  .wk-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+  .wk-bar select, .wk-bar input { width: auto; }
+  table.pt { table-layout: fixed; }
+  table.pt th, table.pt td { border: 1px solid var(--line); text-align: center; padding: 0; height: 46px; }
+  table.pt th { height: auto; padding: 6px 4px; position: static; }
+  table.pt th.swaphd { color: var(--holiday); }
+  table.pt td.p { width: 54px; color: var(--muted); font-size: 12px; background: #faf9f6; }
+  .cell { display: flex; flex-direction: column; justify-content: center; height: 100%; padding: 3px; cursor: pointer; font-size: 12px; line-height: 1.25; position: relative; }
+  .cell:hover { background: rgba(31,78,140,.06); }
+  .cell small { font-size: 10.5px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k-class { color: #9a988f; }
+  .k-auto { background: var(--auto-bg); color: var(--auto); font-weight: 600; }
+  .k-club { background: var(--club-bg); color: var(--club); font-weight: 600; }
+  .k-career { background: var(--career-bg); color: var(--career); font-weight: 600; }
+  .k-exam { background: var(--exam-bg); color: var(--exam); font-weight: 600; }
+  .k-off { background: repeating-linear-gradient(135deg, #f3f2ee, #f3f2ee 5px, #eae8e2 5px, #eae8e2 10px); color: #a19f97; }
+  .k-none { background: #f6f5f1; color: #c3c1b9; cursor: default; }
+  .cell.chg { box-shadow: inset 0 0 0 2px var(--vacation); }
+  .cell.sw { box-shadow: inset 0 0 0 2px var(--holiday); }
+  .cell .half { position: absolute; right: 3px; top: 2px; font-size: 9.5px; color: var(--muted); }
+  .slot-list { list-style: none; padding: 0; margin: 6px 0 0; font-size: 12.5px; }
+  .slot-list li { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; }
+  .pgrid { display: grid; grid-template-columns: 40px repeat(5, minmax(0, 1fr)); gap: 4px; align-items: center; font-size: 12px; }
+  .pgrid input { padding: 3px 4px; text-align: center; }
+
+  /* 출력물 */
+  .doc-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .doc-bar select { width: auto; }
+  .paper { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 24px; overflow: auto; }
+  .doc { color: #111; font-size: 12px; }
+  .doc h1 { text-align: center; font-size: 20px; margin: 0 0 4px; letter-spacing: .02em; }
+  .doc .sub { text-align: center; color: #555; margin-bottom: 12px; }
+  .doc h2 { font-size: 14px; margin: 16px 0 6px; }
+  .doc table { font-size: 11.5px; }
+  .doc th, .doc td { border: 1px solid #999; padding: 4px 6px; }
+  .doc th { background: #eef1f6; color: #222; text-align: center; }
+  .doc .wk td { vertical-align: top; height: 58px; }
+  .doc .wk td.dcell { font-size: 10.5px; line-height: 1.35; }
+  .doc .dnum { font-weight: 700; }
+  .doc .off { background: #f6f0f0; }
+  .doc .red { color: #c22; } .doc .blue { color: #1a56a6; }
+  .doc .sign { float: right; border-collapse: collapse; margin: -6px 0 8px 12px; width: auto; }
+  .doc .sign th, .doc .sign td { width: 64px; text-align: center; }
+  .doc .sign td { height: 46px; }
+  .doc .desk { table-layout: fixed; }
+  .doc .desk td { height: 92px; vertical-align: top; font-size: 11px; }
+  .doc .desk th { font-size: 12px; }
+  .doc .mini { table-layout: fixed; width: 100%; }
+  .doc .mini th, .doc .mini td { border: none; padding: 1px; text-align: center; font-size: 9.5px; height: auto; background: none; }
+  .doc .deskhead { display: grid; grid-template-columns: 170px minmax(0,1fr) 170px; gap: 14px; align-items: center; margin-bottom: 8px; }
+  .doc .bigm { text-align: center; font-size: 30px; font-weight: 800; }
+  .doc .memo { border: 1px solid #999; height: 70px; margin-top: 8px; padding: 4px 6px; color: #777; }
+  .doc ul.plain { margin: 4px 0; padding-left: 18px; }
+  .page-break { break-after: page; }
+
   .backdrop { position: fixed; inset: 0; background: rgba(20,24,33,.35); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
   .backdrop.open { display: flex; }
-  .modal { background: var(--panel); border-radius: 12px; width: min(440px, 100%); max-height: 90vh; overflow: auto; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
+  .modal { background: var(--panel); border-radius: 12px; width: min(470px, 100%); max-height: 92vh; overflow: auto; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,.2); }
   .modal h3 { margin: 0 0 4px; font-size: 17px; }
   .modal .status { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
   .modal .items { list-style: none; padding: 0; margin: 0 0 12px; }
-  .modal .items li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .modal .items li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
   .modal fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0 0 10px; }
   .modal legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
-  .modal .inline { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 6px; }
+  .modal .inline { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 6px; margin-bottom: 6px; align-items: center; }
+  .modal .lab { font-size: 12px; color: var(--muted); }
+  .modal .grades { display: flex; gap: 12px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 60; }
   .toast.show { opacity: 1; }
-  .print-title { display: none; }
+  #printArea { display: none; }
 
   @media print {
     @page { size: A4 landscape; margin: 8mm; }
-    body { background: #fff; font-size: 10px; }
-    header.top, aside.settings, .tabs, .warnings, .summary, .no-print, .legend .no-print { display: none !important; }
-    .layout { display: block; padding: 0; }
-    .print-title { display: block; text-align: center; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    body { background: #fff; }
+    body > *:not(#printArea) { display: none !important; }
+    #printArea { display: block; }
+    body.portrait #printArea { }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .doc .wk td { height: 44px; }
+    .doc .desk td { height: 74px; }
     .months { grid-template-columns: repeat(4, 1fr); gap: 6px; }
     .month { padding: 5px; break-inside: avoid; border-color: #ccc; }
     .day { min-height: 30px; font-size: 8px; padding: 1px 2px; }
-    .day .n { font-size: 9px; }
-    .day .lbl { font-size: 7px; }
-    .day .cnt { display: none; }
-    .panel { display: none !important; }
-    .panel.print-on { display: block !important; }
-    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .day .n { font-size: 9px; } .day .lbl { font-size: 7px; } .day .cnt { display: none; }
+    tr { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
 <header class="top">
-  <h1>학사일정 생성기 <small id="hdrSub"></small></h1>
+  <h1>고등학교 학사일정·시수 편성 <small id="hdrSub"></small></h1>
   <div class="toolbar">
     <button id="btnSave" title="설정과 일정을 JSON 파일로 저장">💾 저장</button>
     <button id="btnLoad" title="저장한 JSON 파일 불러오기">📂 불러오기</button>
-    <button id="btnCsv">CSV(나이스용)</button>
+    <button id="btnCsv">CSV(나이스 참고용)</button>
     <button id="btnXls">엑셀</button>
     <button id="btnIcs">캘린더(.ics)</button>
-    <button id="btnPrint">🖨 인쇄</button>
     <input type="file" id="fileIn" accept=".json,application/json" hidden>
   </div>
 </header>
@@ -186,27 +223,18 @@
   <aside class="settings">
     <section class="card">
       <h2><span class="step">1</span>기본 정보</h2>
-      <div class="field"><label for="schoolName">학교명</label><input id="schoolName" placeholder="○○중학교"></div>
-      <div class="field"><label for="level">학교급</label>
-        <select id="level">
-          <option value="kinder">유치원</option>
-          <option value="elem">초등학교</option>
-          <option value="middle" selected>중학교</option>
-          <option value="high">고등학교</option>
-        </select>
-      </div>
-      <div class="field"><label for="year">학년도</label>
-        <select id="year"></select>
-      </div>
+      <div class="field"><label for="schoolName">학교명</label><input id="schoolName" placeholder="○○고등학교"></div>
+      <div class="field"><label for="year">학년도</label><select id="year"></select></div>
       <div class="field"><label for="target">법정 수업일수</label><input id="target" type="number" min="100" max="250">
-        <div class="hint">초·중·고 190일 이상, 유치원 180일 이상 (매 학년도 기준)</div>
-      </div>
+        <div class="hint">고등학교 매 학년 190일 이상</div></div>
+      <div class="field"><label for="minCount">학점당 수업</label><input id="minCount" type="number" min="1" max="30">
+        <div class="hint">1학점 = 50분 × 16회. 학기별 요일·교시 횟수를 이 기준으로 점검</div></div>
+      <label class="check"><input type="checkbox" id="examCounts"> 지필평가 교시도 수업 횟수에 포함</label>
       <div class="field"><label for="mode">학년말 운영</label>
         <select id="mode">
           <option value="jan">겨울방학 전 종업·졸업 (2월 등교 없음)</option>
-          <option value="feb">2월 등교 후 종업·졸업 (봄방학)</option>
-        </select>
-      </div>
+          <option value="feb">2월 등교 후 종업·졸업</option>
+        </select></div>
     </section>
 
     <section class="card">
@@ -214,76 +242,108 @@
       <label class="check"><input type="checkbox" id="optBridge" checked> 징검다리 평일을 재량휴업일로 지정</label>
       <div class="field"><label for="maxBridge">재량휴업 최대</label><input id="maxBridge" type="number" min="0" max="15" value="4"></div>
       <div class="field"><label for="foundDay">개교기념일</label><input id="foundDay" placeholder="예: 05-20 (선택)"></div>
-      <label class="check"><input type="checkbox" id="optExams" checked> 정기고사 일정 자동 배치 (중·고)</label>
-      <label class="check"><input type="checkbox" id="optEvents" checked> 입학식·방학식·졸업식 등 기본 행사</label>
-      <div class="row-btns">
-        <button class="primary" id="btnGenerate">⚡ 학사일정 자동 생성</button>
-      </div>
-      <p class="muted" style="font-size:12px;margin:8px 0 0">공휴일(대체공휴일 포함)을 반영해 개학·방학일을 정하고, 법정 수업일수에 맞춰 종업일을 계산합니다.</p>
+      <label class="check"><input type="checkbox" id="optSuneung" checked> 수능일 재량휴업 (시험장 학교)</label>
+      <label class="check"><input type="checkbox" id="optExams" checked> 지필평가·학력평가 일정 배치</label>
+      <label class="check"><input type="checkbox" id="optEvents" checked> 입학식·방학식·축제·진로의 날 등 행사</label>
+      <div class="row-btns"><button class="primary" id="btnGenerate">⚡ 학사일정 자동 생성</button></div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">공휴일·대체공휴일을 반영해 개학·방학일을 정하고 법정 수업일수에 맞춰 종업일을 계산합니다. 시간표 설정은 <b>시수 배정</b> 탭에서 바꿉니다.</p>
     </section>
 
     <section class="card">
       <h2><span class="step">3</span>주요 날짜 조정</h2>
       <div class="field"><label for="d_sem1Start">1학기 개학</label><input type="date" id="d_sem1Start"></div>
-      <div class="field"><label for="d_sem1End">여름방학식</label><input type="date" id="d_sem1End">
-        <div class="hint">방학식 당일까지 수업일로 계산</div></div>
+      <div class="field"><label for="d_sem1End">여름방학식</label><input type="date" id="d_sem1End"></div>
       <div class="field"><label for="d_sem2Start">2학기 개학</label><input type="date" id="d_sem2Start"></div>
       <div class="field"><label for="d_sem2End">겨울방학식</label><input type="date" id="d_sem2End"></div>
       <div class="field feb-only"><label for="d_springStart">2월 개학</label><input type="date" id="d_springStart"></div>
       <div class="field feb-only"><label for="d_yearEnd">종업식</label><input type="date" id="d_yearEnd"></div>
-      <div class="row-btns">
-        <button id="btnFit" title="다른 날짜는 그대로 두고 마지막 수업일만 다시 계산">🎯 수업일수에 맞춰 종업일 재계산</button>
-      </div>
+      <div class="row-btns"><button id="btnFit">🎯 수업일수에 맞춰 종업일 재계산</button></div>
       <div class="sep"></div>
-      <p class="muted" style="font-size:12px;margin:0">달력의 날짜를 누르면 재량휴업일·행사·시험·공휴일을 추가하거나 지울 수 있습니다.</p>
+      <p class="muted" style="font-size:12px;margin:0">달력 날짜나 주간 교시표 칸을 누르면 행사·시험·창체·휴업·시간표 변경을 넣을 수 있습니다. 두 화면은 같은 일정을 공유하므로 한쪽을 고치면 다른 쪽도 바뀝니다.</p>
     </section>
   </aside>
 
-  <main>
-    <div class="print-title" id="printTitle"></div>
+  <main style="min-width:0">
     <div class="summary" id="summary"></div>
     <ul class="warnings" id="warnings"></ul>
 
-    <nav class="tabs no-print">
+    <nav class="tabs">
       <button data-tab="cal" class="active">연간 달력</button>
+      <button data-tab="week">주간 교시표</button>
+      <button data-tab="hours">시수 배정</button>
       <button data-tab="list">일정 목록</button>
-      <button data-tab="stats">수업일수 통계</button>
+      <button data-tab="docs">출력물</button>
     </nav>
 
-    <section class="panel print-on" id="tab-cal">
+    <section class="panel" id="tab-cal">
       <div class="legend">
         <span><i style="background:#fff"></i>수업일</span>
         <span><i style="background:var(--weekend)"></i>주말</span>
         <span><i style="background:var(--holiday-bg)"></i>공휴일</span>
         <span><i style="background:var(--disc-bg)"></i>재량휴업일</span>
         <span><i style="background:var(--vacation-bg)"></i>방학</span>
-        <span style="color:var(--exam)">■ 시험</span>
-        <span style="color:var(--ceremony)">■ 식·행사</span>
-        <span class="no-print">· 오른쪽 위 숫자 = 누적 수업일</span>
+        <span><i style="box-shadow:inset 0 0 0 2px var(--holiday)"></i>시간표 변경</span>
+        <span>[1·3] = 대상 학년 · 오른쪽 위 숫자 = 누적 수업일</span>
       </div>
       <div class="months" id="months"></div>
     </section>
 
+    <section class="panel" id="tab-week" hidden>
+      <div class="wk-bar">
+        <select id="wkGrade"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select>
+        <button id="wkPrev">◀ 이전 주</button>
+        <input type="date" id="wkDate">
+        <button id="wkNext">다음 주 ▶</button>
+        <span class="muted" id="wkInfo" style="font-size:13px"></span>
+      </div>
+      <div class="legend">
+        <span><i class="k-auto"></i>자율·자치</span><span><i class="k-club"></i>동아리</span><span><i class="k-career"></i>진로</span>
+        <span><i class="k-exam"></i>지필평가</span><span><i class="k-off"></i>수업 없음</span>
+        <span><i style="box-shadow:inset 0 0 0 2px var(--holiday)"></i>다른 요일 시간표로 운영</span>
+        <span><i style="box-shadow:inset 0 0 0 2px var(--vacation)"></i>일정으로 바뀐 칸</span>
+        <span>½ = 반을 나눠 0.5시수</span>
+      </div>
+      <div class="tablewrap" style="max-height:none"><table class="pt" id="wkTable"></table></div>
+      <p class="muted" style="font-size:12px">칸을 누르면 그 교시에 창체·시험·수업 없음을 넣거나, 이미 들어간 일정을 지울 수 있습니다. 날짜 머리글을 누르면 하루 전체를 편집합니다.</p>
+    </section>
+
+    <section class="panel" id="tab-hours" hidden>
+      <div class="gcards" id="gcards"></div>
+      <div class="row-btns" style="margin-top:18px">
+        <button class="primary" id="btnBalance" title="기준 미달 요일이 있으면, 여유 있는 요일의 수업일을 그 요일 시간표로 바꿉니다">⚖️ 요일 균형 자동 맞추기</button>
+        <button id="btnClearSwaps">시간표 변경 모두 해제</button>
+        <span class="muted" style="font-size:12px" id="swapInfo"></span>
+      </div>
+      <h3 style="margin-top:12px">학점제 요일·교시별 정규수업 횟수 <span class="muted" style="font-weight:400;font-size:12px">— 각 칸 = 그 요일 그 교시에 정규수업이 열린 횟수. <span class="cnt-low" style="padding:0 4px">빨강</span> 기준 미달, <span class="cnt-edge" style="padding:0 4px">노랑</span> 여유 없음</span></h3>
+      <div class="gcards" id="ccards"></div>
+      <h3 style="margin-top:18px">정규 시간표 설정</h3>
+      <div class="gcards" id="tcards"></div>
+    </section>
+
     <section class="panel" id="tab-list" hidden>
-      <div class="row-btns no-print" style="margin:0 0 10px">
-        <label class="check" style="margin:0"><input type="checkbox" id="listAllDays"> 모든 날짜 보기 (수업일 포함)</label>
+      <div class="row-btns" style="margin:0 0 10px">
+        <label class="check" style="margin:0"><input type="checkbox" id="listAllDays"> 모든 날짜 보기</label>
       </div>
       <div class="tablewrap"><table id="listTable"></table></div>
     </section>
 
-    <section class="panel" id="tab-stats" hidden>
-      <div class="stats-grid">
-        <div>
-          <h3 style="font-size:14px;margin:0 0 8px">월별 수업일수</h3>
-          <div class="tablewrap"><table id="monthTable"></table></div>
-        </div>
-        <div>
-          <h3 style="font-size:14px;margin:0 0 8px">요일별 수업일수 <span class="muted" style="font-weight:400;font-size:12px">(시간표 편성 참고)</span></h3>
-          <div class="tablewrap"><table id="dowTable"></table></div>
-          <h3 style="font-size:14px;margin:16px 0 8px">휴업일 구성</h3>
-          <div class="tablewrap"><table id="offTable"></table></div>
-        </div>
+    <section class="panel" id="tab-docs" hidden>
+      <div class="doc-bar">
+        <select id="docType">
+          <option value="week1">학사일정표 (주간) — 1학기</option>
+          <option value="week2">학사일정표 (주간) — 2학기</option>
+          <option value="annual">연간 학사일정표 (12개월 달력)</option>
+          <option value="annualList">연간 학사일정표 (월별 일정 목록)</option>
+          <option value="desk">월간 학사일정표 (탁상용)</option>
+          <option value="ch">창체 운영 계획표</option>
+          <option value="plan">수업일수·수업시수 운영 계획 (결재용)</option>
+        </select>
+        <select id="docMonth" hidden></select>
+        <select id="docGrade"><option value="0">전 학년</option><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option></select>
+        <button class="primary" id="btnPrint">🖨 인쇄 / PDF 저장</button>
+        <button id="btnPrintAll" title="모든 출력물을 한 번에 인쇄">전체 인쇄</button>
       </div>
+      <div class="paper"><div id="docPreview"></div></div>
     </section>
   </main>
 </div>
@@ -294,9 +354,9 @@
     <div class="status" id="mStatus"></div>
     <ul class="items" id="mItems"></ul>
     <fieldset>
-      <legend>행사·시험 추가</legend>
+      <legend>일정 추가 (행사·시험·창체)</legend>
       <div class="inline">
-        <input id="mEvName" placeholder="행사명 (예: 체육대회)">
+        <input id="mEvName" placeholder="일정명 (예: 진로 체험의 날)">
         <select id="mEvType">
           <option value="event">행사</option>
           <option value="exam">시험</option>
@@ -304,31 +364,44 @@
           <option value="note">기타/메모</option>
         </select>
       </div>
-      <div class="inline">
-        <label class="muted" style="font-size:12px;align-self:center">종료일 (여러 날일 때)</label>
-        <input type="date" id="mEvEnd">
-      </div>
+      <div class="inline"><span class="lab">종료일 (여러 날일 때)</span><input type="date" id="mEvEnd"></div>
+      <div class="inline"><span class="lab">대상 학년</span>
+        <span class="grades"><label class="check"><input type="checkbox" class="mG" value="1" checked>1</label><label class="check"><input type="checkbox" class="mG" value="2" checked>2</label><label class="check"><input type="checkbox" class="mG" value="3" checked>3</label></span></div>
+      <div class="inline"><span class="lab">교시 (비우면 하루 전체)</span>
+        <span style="display:flex;gap:4px;align-items:center"><input type="number" id="mPFrom" min="1" max="10" placeholder="부터"> ~ <input type="number" id="mPTo" min="1" max="10" placeholder="까지"></span></div>
+      <div class="inline"><span class="lab">시수 처리</span>
+        <select id="mTreat">
+          <option value="none">시수 변화 없음 (표시만)</option>
+          <option value="auto">창체 — 자율·자치활동</option>
+          <option value="club">창체 — 동아리활동</option>
+          <option value="career">창체 — 진로활동</option>
+          <option value="exam">지필평가</option>
+          <option value="off">수업 없음 (학년 휴업·단축)</option>
+        </select></div>
+      <label class="check"><input type="checkbox" id="mRestOff"> 나머지 교시는 수업 없음 (오전 수업·시험 후 귀가)</label>
+      <label class="check"><input type="checkbox" id="mHalf"> 반을 나눠 운영 (칸당 0.5시수)</label>
       <button class="primary small" id="mAddEv">추가</button>
     </fieldset>
     <fieldset>
-      <legend>휴업 지정</legend>
+      <legend>하루 전체</legend>
       <div class="inline">
         <input id="mOffName" placeholder="사유 (예: 재량휴업일)">
-        <select id="mOffType">
-          <option value="disc">재량휴업일</option>
-          <option value="holiday">공휴일·기념일 추가</option>
-        </select>
+        <select id="mOffType"><option value="disc">재량휴업일</option><option value="holiday">공휴일·기념일 추가</option></select>
       </div>
       <button class="small" id="mAddOff">휴업일로 지정</button>
+      <div class="inline" style="margin-top:8px"><span class="lab">시간표 변경</span>
+        <select id="mSwap"><option value="">요일대로 운영</option><option value="1">월요일 시간표로</option><option value="2">화요일 시간표로</option><option value="3">수요일 시간표로</option><option value="4">목요일 시간표로</option><option value="5">금요일 시간표로</option></select></div>
     </fieldset>
     <div style="text-align:right"><button id="mClose">닫기</button></div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="printArea"></div>
 
 <script>
 "use strict";
-/* ========== 날짜 유틸 (UTC 기준 'YYYY-MM-DD') ========== */
+{
+/* ===== 날짜 유틸 (UTC, 'YYYY-MM-DD') ===== */
 const toD = s => { const [y, m, d] = s.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
 const toS = d => d.toISOString().slice(0, 10);
 const addDays = (s, n) => { const d = toD(s); d.setUTCDate(d.getUTCDate() + n); return toS(d); };
@@ -337,73 +410,87 @@ const ymd = (y, m, d) => toS(new Date(Date.UTC(y, m - 1, d)));
 const DOW = ["일", "월", "화", "수", "목", "금", "토"];
 const fmt = s => { const d = toD(s); return `${d.getUTCMonth() + 1}월 ${d.getUTCDate()}일(${DOW[d.getUTCDay()]})`; };
 const fmtShort = s => { const d = toD(s); return `${d.getUTCMonth() + 1}.${d.getUTCDate()}(${DOW[d.getUTCDay()]})`; };
+const md = s => { const d = toD(s); return `${d.getUTCMonth() + 1}.${d.getUTCDate()}`; };
 const isWeekend = s => { const w = dow(s); return w === 0 || w === 6; };
 function* range(a, b) { for (let s = a; s <= b; s = addDays(s, 1)) yield s; }
+const mondayOf = s => addDays(s, -((dow(s) + 6) % 7));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const num = v => (Math.round(v * 10) / 10).toString();
 
-/* ========== 공휴일 ========== */
-// 음력 공휴일(양력 환산): 설날 당일, 추석 당일, 부처님오신날
+/* ===== 공휴일 ===== */
 const LUNAR = {
   seollal: { 2024: "02-10", 2025: "01-29", 2026: "02-17", 2027: "02-07", 2028: "01-26", 2029: "02-13", 2030: "02-03", 2031: "01-23", 2032: "02-11" },
   chuseok: { 2024: "09-17", 2025: "10-06", 2026: "09-25", 2027: "09-15", 2028: "10-03", 2029: "09-22", 2030: "09-12", 2031: "10-01" },
   buddha:  { 2024: "05-15", 2025: "05-05", 2026: "05-24", 2027: "05-13", 2028: "05-02", 2029: "05-20", 2030: "05-09", 2031: "05-28" },
 };
-// 선거일 등 임시공휴일 (확정·예정)
-const EXTRA = {
-  "2026-06-03": "전국동시지방선거",
-  "2028-04-12": "국회의원 선거",
-  "2030-06-05": "전국동시지방선거",
-};
-const SUPPORTED = [2025, 2026, 2027, 2028, 2029, 2030, 2031];
+const EXTRA = { "2026-06-03": "전국동시지방선거", "2028-04-12": "국회의원 선거", "2030-06-05": "전국동시지방선거" };
+const YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
 
 function holidaysForCalendarYear(y) {
-  const H = new Map(); // date -> name
-  const groups = [];   // {dates, name, rule:'weekend'|'sunday'}
-  const add = (d, name) => { H.set(d, H.has(d) ? H.get(d) + "·" + name : name); };
+  const H = new Map(), groups = [];
+  const add = (d, name) => H.set(d, H.has(d) ? H.get(d) + "·" + name : name);
   const fixed = [["01-01", "신정", null], ["03-01", "삼일절", "weekend"], ["05-05", "어린이날", "weekend"], ["06-06", "현충일", null],
     ["08-15", "광복절", "weekend"], ["10-03", "개천절", "weekend"], ["10-09", "한글날", "weekend"], ["12-25", "기독탄신일", "weekend"]];
-  for (const [md, name, rule] of fixed) { const d = `${y}-${md}`; add(d, name); if (rule) groups.push({ dates: [d], name, rule }); }
-  if (LUNAR.seollal[y]) { const c = `${y}-${LUNAR.seollal[y]}`; const ds = [addDays(c, -1), c, addDays(c, 1)]; ds.forEach(d => add(d, "설날")); groups.push({ dates: ds, name: "설날", rule: "sunday" }); }
-  if (LUNAR.chuseok[y]) { const c = `${y}-${LUNAR.chuseok[y]}`; const ds = [addDays(c, -1), c, addDays(c, 1)]; ds.forEach(d => add(d, "추석")); groups.push({ dates: ds, name: "추석", rule: "sunday" }); }
+  for (const [mdv, name, rule] of fixed) { const d = `${y}-${mdv}`; add(d, name); if (rule) groups.push({ dates: [d], name, rule }); }
+  for (const [key, name] of [["seollal", "설날"], ["chuseok", "추석"]]) if (LUNAR[key][y]) {
+    const c = `${y}-${LUNAR[key][y]}`, ds = [addDays(c, -1), c, addDays(c, 1)];
+    ds.forEach(d => add(d, name)); groups.push({ dates: ds, name, rule: "sunday" });
+  }
   if (LUNAR.buddha[y]) { const d = `${y}-${LUNAR.buddha[y]}`; add(d, "부처님오신날"); groups.push({ dates: [d], name: "부처님오신날", rule: "weekend" }); }
   for (const [d, name] of Object.entries(EXTRA)) if (d.startsWith(y + "-")) add(d, name);
-
-  // 대체공휴일: 설·추석은 일요일 또는 다른 공휴일과 겹칠 때, 그 외 국경일·어린이날·부처님오신날·성탄절은 토·일 또는 겹칠 때
   const base = new Map(H);
-  const overlaps = d => (base.get(d) || "").includes("·");
   groups.sort((a, b) => a.dates[0] < b.dates[0] ? -1 : 1);
   for (const g of groups) {
     let need = 0;
     for (const d of g.dates) {
       const w = dow(d);
       if (g.rule === "sunday" ? w === 0 : (w === 0 || w === 6)) need++;
-      else if (overlaps(d)) need++;
+      else if ((base.get(d) || "").includes("·")) need++;
     }
     let cur = g.dates[g.dates.length - 1];
-    while (need > 0) {
-      cur = addDays(cur, 1);
-      if (!isWeekend(cur) && !H.has(cur)) { H.set(cur, `대체공휴일(${g.name})`); need--; }
-    }
+    while (need > 0) { cur = addDays(cur, 1); if (!isWeekend(cur) && !H.has(cur)) { H.set(cur, `대체공휴일(${g.name})`); need--; } }
   }
   return H;
 }
 
-/* ========== 상태 ========== */
-const DEFAULT_STATE = () => ({
-  schoolName: "", level: "middle", year: 2027, target: 190, mode: "jan",
-  opt: { bridge: true, maxBridge: 4, foundDay: "", exams: true, events: true },
-  dates: { sem1Start: "", sem1End: "", sem2Start: "", sem2End: "", springStart: "", yearEnd: "" },
-  removedHolidays: [],   // 자동 공휴일 중 제외한 날짜
-  customHolidays: [],    // {date,name}
-  disc: [],              // 재량휴업일 {date,name}
-  events: [],            // {id,start,end,name,type}
+/* ===== 상태 ===== */
+const AREA = { auto: "자율·자치", club: "동아리", career: "진로" };
+const TREAT = { none: "표시만", auto: "자율·자치", club: "동아리", career: "진로", exam: "지필평가", off: "수업 없음" };
+const TYPE_NAME = { exam: "시험", ceremony: "식", event: "행사", note: "기타" };
+const G3 = [1, 2, 3];
+const defGrade = g => ({
+  periods: [0, 7, 7, 6, 7, 7, 0],
+  fixed: [{ dow: 5, p: 6, area: "club" }, { dow: 5, p: 7, area: "auto" }],
 });
+const DEFAULT_STATE = () => ({
+  schoolName: "", year: 2027, target: 190, minCount: 16, examCounts: false, mode: "jan",
+  opt: { bridge: true, maxBridge: 4, foundDay: "", suneung: true, exams: true, events: true },
+  dates: { sem1Start: "", sem1End: "", sem2Start: "", sem2End: "", springStart: "", yearEnd: "" },
+  removedHolidays: [], customHolidays: [], disc: [], events: [], swaps: {},
+  grades: { 1: defGrade(1), 2: defGrade(2), 3: defGrade(3) },
+  targets: { 1: { auto: 56, club: 36, career: 16 }, 2: { auto: 56, club: 36, career: 16 }, 3: { auto: 56, club: 36, career: 16 } },
+});
+const KEY = "haksa-hs-v2";
+function load() {
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY));
+    return s && s.dates ? normalize(s) : null;
+  } catch (e) { return null; }
+}
+function normalize(s) {
+  const d = DEFAULT_STATE(), o = Object.assign(d, s);
+  o.opt = Object.assign(DEFAULT_STATE().opt, s.opt || {});
+  o.grades = Object.assign(DEFAULT_STATE().grades, s.grades || {});
+  o.targets = Object.assign(DEFAULT_STATE().targets, s.targets || {});
+  o.swaps = s.swaps || {};
+  o.events = (s.events || []).map(e => Object.assign({ grades: [1, 2, 3], pFrom: null, pTo: null, treat: "none", half: false, restOff: false, end: e.start }, e));
+  return o;
+}
 let state = load() || DEFAULT_STATE();
 let uid = Date.now();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
 
-function save() { try { localStorage.setItem("haksa-state-v1", JSON.stringify(state)); } catch (e) {} }
-function load() { try { const s = JSON.parse(localStorage.getItem("haksa-state-v1")); return s && s.dates ? Object.assign(DEFAULT_STATE(), s) : null; } catch (e) { return null; } }
-
-/* ========== 계산 ========== */
+/* ===== 기본 계산 ===== */
 function holidayMap() {
   const y = state.year;
   const H = new Map([...holidaysForCalendarYear(y), ...holidaysForCalendarYear(y + 1)]);
@@ -413,8 +500,8 @@ function holidayMap() {
 }
 const discMap = () => new Map(state.disc.map(x => [x.date, x.name]));
 const periodStart = () => `${state.year}-03-01`;
-const periodEnd = () => { const y = state.year + 1; return toS(new Date(Date.UTC(y, 2, 0))); }; // 2월 말일
-
+const periodEnd = () => toS(new Date(Date.UTC(state.year + 1, 2, 0)));
+const lastDay = () => state.mode === "feb" ? (state.dates.yearEnd || state.dates.sem2End) : state.dates.sem2End;
 function terms() {
   const d = state.dates, t = [];
   if (d.sem1Start && d.sem1End) t.push({ key: 1, a: d.sem1Start, b: d.sem1End });
@@ -422,142 +509,167 @@ function terms() {
   if (state.mode === "feb" && d.springStart && d.yearEnd) t.push({ key: 2, a: d.springStart, b: d.yearEnd });
   return t;
 }
-function termOf(s) { for (const t of terms()) if (s >= t.a && s <= t.b) return t.key; return 0; }
+const termOf = s => { for (const t of terms()) if (s >= t.a && s <= t.b) return t.key; return 0; };
+const isOff = (s, H, DM) => isWeekend(s) || H.has(s) || DM.has(s);
+const evGrades = e => (e.grades && e.grades.length ? e.grades : G3);
+const eventsOn = s => state.events.filter(e => s >= e.start && s <= (e.end || e.start));
+const gradeTag = e => { const g = evGrades(e); return g.length === 3 ? "" : `[${g.join("·")}] `; };
 
-// 하루의 상태 분류
-function classify(s, H, DM) {
-  const w = dow(s);
-  const term = termOf(s);
-  const r = { date: s, term, holiday: H.get(s) || null, disc: DM.get(s) || null, weekend: w === 0 || w === 6, vacation: false, school: false };
-  if (term) r.school = !r.weekend && !r.holiday && !r.disc;
-  else if (s >= state.dates.sem1Start && s <= lastDay()) r.vacation = true;
-  return r;
+// 학년별 하루 교시 구성
+function gradeDay(s, g) {
+  const swap = state.swaps[s];
+  const effDow = swap ? +swap : dow(s);
+  const G = state.grades[g];
+  const N = G.periods[effDow] || 0;
+  const slots = [];
+  for (let p = 1; p <= N; p++) {
+    const f = G.fixed.find(x => x.dow === effDow && x.p === p);
+    slots.push({ k: f ? f.area : "class", w: 1, changed: false, label: f ? "정규 " + AREA[f.area] : "", fixed: !!f, evs: [] });
+  }
+  for (const e of eventsOn(s)) {
+    if (!evGrades(e).includes(g) || e.treat === "none") continue;
+    const from = e.pFrom || 1, to = Math.min(e.pTo || N, N);
+    slots.forEach((sl, i) => {
+      const p = i + 1;
+      if (p >= from && p <= to) {
+        sl.k = e.treat; sl.w = e.half && AREA[e.treat] ? 0.5 : 1; sl.changed = true; sl.label = e.name; sl.evs.push(e.id); sl.half = e.half && AREA[e.treat];
+      } else if (e.restOff && sl.k === "class") { sl.k = "off"; sl.w = 1; sl.changed = true; sl.label = e.name + " (수업 없음)"; sl.evs.push(e.id); }
+    });
+  }
+  return { effDow, swapped: !!swap, slots };
 }
-function lastDay() { return state.mode === "feb" ? (state.dates.yearEnd || state.dates.sem2End) : state.dates.sem2End; }
 
+let C = null;
 function compute() {
   const H = holidayMap(), DM = discMap();
   const days = [];
-  for (const s of range(periodStart(), periodEnd())) days.push(classify(s, H, DM));
   let cum = 0;
-  for (const d of days) { if (d.school) d.cum = ++cum; }
-  return { days, H, DM, total: cum,
-    sem1: days.filter(d => d.school && d.term === 1).length,
-    sem2: days.filter(d => d.school && d.term === 2).length };
-}
-const isOff = (s, H, DM) => isWeekend(s) || H.has(s) || DM.has(s);
-
-/* ========== 자동 생성 ========== */
-function firstSchoolDayFrom(s, H, DM) { while (isOff(s, H, DM)) s = addDays(s, 1); return s; }
-function lastSchoolDayUpTo(s, H, DM) { while (isOff(s, H, DM)) s = addDays(s, -1); return s; }
-function weekdayOnOrAfter(s, w) { while (dow(s) !== w) s = addDays(s, 1); return s; }
-
-function countSchool(a, b, H, DM) { let n = 0; for (const s of range(a, b)) if (!isOff(s, H, DM)) n++; return n; }
-// a부터 수업일을 n일 채운 날짜
-function nthSchoolDay(a, n, H, DM) { let s = addDays(a, -1); while (n > 0) { s = addDays(s, 1); if (!isOff(s, H, DM)) n--; } return s; }
-
-function findBridges(a, b, H, DM) {
-  // 휴일 사이에 끼인 평일 1일(또는 휴일-평일-주말) 탐색
-  const out = [];
-  for (const s of range(a, b)) {
-    if (isOff(s, H, DM)) continue;
-    const prev = addDays(s, -1), next = addDays(s, 1);
-    const pOff = isOff(prev, H, DM), nOff = isOff(next, H, DM);
-    const pHol = H.has(prev), nHol = H.has(next);
-    if (pOff && nOff && (pHol || nHol)) out.push(s);
+  for (const s of range(periodStart(), periodEnd())) {
+    const w = dow(s), term = termOf(s);
+    const r = { date: s, term, holiday: H.get(s) || null, disc: DM.get(s) || null, weekend: w === 0 || w === 6, vacation: false, school: false, g: {} };
+    if (term) r.school = !r.weekend && !r.holiday && !r.disc;
+    else if (state.dates.sem1Start && s >= state.dates.sem1Start && s <= lastDay()) r.vacation = true;
+    if (r.school) {
+      r.cum = ++cum;
+      for (const g of G3) {
+        const gd = gradeDay(s, g);
+        const sum = { class: 0, auto: 0, club: 0, career: 0, exam: 0, off: 0 };
+        for (const sl of gd.slots) sum[sl.k] += sl.k === "off" ? 1 : sl.w;
+        gd.sum = sum;
+        gd.total = sum.class + sum.auto + sum.club + sum.career + sum.exam;
+        gd.attend = gd.slots.length > 0 && gd.total > 0;
+        r.g[g] = gd;
+      }
+    }
+    days.push(r);
   }
-  return out;
-}
-
-function nearestSchoolDay(s, H, DM) { // s가 휴업이면 앞뒤 가까운 수업일
-  for (let i = 0; i < 10; i++) { for (const k of [i, -i]) { const t = addDays(s, k); if (!isOff(t, H, DM)) return t; } }
-  return s;
-}
-
-function examSpan(start, days, H, DM) { // start부터 연속 수업일 days일
-  let s = firstSchoolDayFrom(start, H, DM); const a = s; let n = 1;
-  while (n < days) { s = addDays(s, 1); if (!isOff(s, H, DM)) n++; }
-  return [a, s];
-}
-
-function generate() {
-  readSettings();
-  const y = state.year, L = state.level;
-  state.removedHolidays = []; state.disc = []; state.events = [];
-  const H = holidayMap(), DM = new Map();
-  const d = state.dates;
-
-  // 1학기: 3월 2일 이후 첫 수업일
-  d.sem1Start = firstSchoolDayFrom(`${y}-03-02`, H, DM);
-  // 여름방학식: 7월 셋째 주 금요일 무렵 (초등은 조금 늦게)
-  const fri = weekdayOnOrAfter(L === "elem" || L === "kinder" ? `${y}-07-19` : `${y}-07-15`, 5);
-  d.sem1End = lastSchoolDayUpTo(fri, H, DM);
-  // 2학기 개학: 8월 셋째 주 월요일 무렵
-  d.sem2Start = firstSchoolDayFrom(weekdayOnOrAfter(L === "elem" || L === "kinder" ? `${y}-08-19` : `${y}-08-14`, 1), H, DM);
-
-  // 재량휴업일
-  if (state.opt.foundDay && /^\d{2}-\d{2}$/.test(state.opt.foundDay)) {
-    const fd = `${state.opt.foundDay.slice(0, 2) <= "02" ? y + 1 : y}-${state.opt.foundDay}`;
-    if (!isOff(fd, H, DM)) DM.set(fd, "개교기념일");
-  }
-  if (state.opt.bridge) {
-    const cands = findBridges(d.sem1Start, `${y}-12-31`, H, DM)
-      .filter(s => (s >= d.sem1Start && s <= d.sem1End) || s >= d.sem2Start);
-    for (const s of cands.slice(0, Math.max(0, state.opt.maxBridge - (DM.size)))) DM.set(s, "재량휴업일");
-  }
-
-  // 종업일 계산
-  const sem1Days = countSchool(d.sem1Start, d.sem1End, H, DM);
-  let remain = state.target - sem1Days;
-  if (state.mode === "jan") {
-    d.sem2End = nthSchoolDay(d.sem2Start, remain, H, DM);
-    d.springStart = ""; d.yearEnd = "";
-  } else {
-    // 12월 크리스마스 직전 마지막 수업일까지, 나머지는 2월
-    const winter = lastSchoolDayUpTo(`${y}-12-24`, H, DM);
-    let n2 = countSchool(d.sem2Start, winter, H, DM);
-    if (n2 >= remain) { d.sem2End = nthSchoolDay(d.sem2Start, remain, H, DM); d.springStart = ""; d.yearEnd = ""; state.mode = "jan"; }
-    else {
-      d.sem2End = winter;
-      d.springStart = firstSchoolDayFrom(`${y + 1}-02-02`, H, DM);
-      d.yearEnd = nthSchoolDay(d.springStart, remain - n2, H, DM);
-      // 2월 내에 끝나지 않으면 겨울방학식을 늦춤
-      if (d.yearEnd > periodEnd()) {
-        d.yearEnd = lastSchoolDayUpTo(periodEnd(), H, DM);
-        const nSpring = countSchool(d.springStart, d.yearEnd, H, DM);
-        d.sem2End = nthSchoolDay(d.sem2Start, remain - nSpring, H, DM);
+  // 학년·학기 집계
+  const agg = {};
+  for (const g of G3) {
+    agg[g] = {};
+    for (const t of [0, 1, 2]) agg[g][t] = { days: 0, class: 0, auto: 0, club: 0, career: 0, exam: 0, total: 0, fixedCh: { auto: 0, club: 0, career: 0 }, cnt: {} };
+    for (const d of days) if (d.school) {
+      const gd = d.g[g];
+      for (const t of [0, d.term]) {
+        const A = agg[g][t];
+        if (gd.attend) A.days++;
+        for (const k of ["class", "auto", "club", "career", "exam"]) A[k] += gd.sum[k];
+        A.total += gd.total;
+        gd.slots.forEach((sl, i) => {
+          if (sl.fixed && !sl.changed) A.fixedCh[sl.k] += 1;
+          const key = gd.effDow + "-" + (i + 1);
+          if (!(key in A.cnt)) A.cnt[key] = 0;
+          if (sl.k === "class" || (state.examCounts && sl.k === "exam")) A.cnt[key]++;
+        });
       }
     }
   }
-  state.disc = [...DM].map(([date, name]) => ({ date, name }));
+  C = { days, H, DM, agg, total: cum,
+    byDate: new Map(days.map(d => [d.date, d])),
+    sem1: days.filter(d => d.school && d.term === 1).length,
+    sem2: days.filter(d => d.school && d.term === 2).length };
+}
 
-  const ev = (start, name, type, end) => state.events.push({ id: ++uid, start, end: end || start, name, type });
-  if (state.opt.events) {
-    const isK = L === "kinder";
-    ev(d.sem1Start, isK ? "입학식·시업식" : "입학식·시업식", "ceremony");
-    ev(d.sem1End, "여름방학식", "ceremony");
-    ev(d.sem2Start, "2학기 개학식", "ceremony");
-    if (state.mode === "jan") ev(d.sem2End, "졸업식·종업식", "ceremony");
-    else { ev(d.sem2End, "겨울방학식", "ceremony"); ev(d.springStart, "개학식", "ceremony"); ev(d.yearEnd, "졸업식·종업식", "ceremony"); }
-    if (L !== "kinder") {
-      ev(nearestSchoolDay(`${y}-03-20`, H, DM), "학부모총회", "event");
-      ev(nearestSchoolDay(`${y}-05-15`, H, DM) , "체육대회", "event");
-      ev(nearestSchoolDay(L === "elem" ? `${y}-10-22` : `${y}-11-27`, H, DM), L === "elem" ? "학예회" : "학교축제", "event");
+/* ===== 자동 생성 ===== */
+const firstSchoolDayFrom = (s, H, DM) => { while (isOff(s, H, DM)) s = addDays(s, 1); return s; };
+const lastSchoolDayUpTo = (s, H, DM) => { while (isOff(s, H, DM)) s = addDays(s, -1); return s; };
+const weekdayOnOrAfter = (s, w) => { while (dow(s) !== w) s = addDays(s, 1); return s; };
+const countSchool = (a, b, H, DM) => { let n = 0; for (const s of range(a, b)) if (!isOff(s, H, DM)) n++; return n; };
+const nthSchoolDay = (a, n, H, DM) => { let s = addDays(a, -1); while (n > 0) { s = addDays(s, 1); if (!isOff(s, H, DM)) n--; } return s; };
+function nearestSchoolDay(s, H, DM) { for (let i = 0; i < 10; i++) for (const k of [i, -i]) { const t = addDays(s, k); if (!isOff(t, H, DM)) return t; } return s; }
+function findBridges(a, b, H, DM) {
+  const out = [];
+  for (const s of range(a, b)) {
+    if (isOff(s, H, DM)) continue;
+    const pv = addDays(s, -1), nx = addDays(s, 1);
+    if (isOff(pv, H, DM) && isOff(nx, H, DM) && (H.has(pv) || H.has(nx))) out.push(s);
+  }
+  return out;
+}
+function examSpan(start, n, H, DM) { let s = firstSchoolDayFrom(start, H, DM); const a = s; let k = 1; while (k < n) { s = addDays(s, 1); if (!isOff(s, H, DM)) k++; } return [a, s]; }
+
+function generate() {
+  readSettings();
+  const y = state.year;
+  state.removedHolidays = []; state.disc = []; state.events = []; state.swaps = {};
+  const H = holidayMap(), DM = new Map(), d = state.dates;
+  d.sem1Start = firstSchoolDayFrom(`${y}-03-02`, H, DM);
+  d.sem1End = lastSchoolDayUpTo(weekdayOnOrAfter(`${y}-07-15`, 5), H, DM);
+  d.sem2Start = firstSchoolDayFrom(weekdayOnOrAfter(`${y}-08-14`, 1), H, DM);
+  const suneung = addDays(weekdayOnOrAfter(`${y}-11-01`, 4), 14); // 11월 셋째 목요일
+  if (state.opt.foundDay && /^\d{2}-\d{2}$/.test(state.opt.foundDay)) {
+    const fd = `${+state.opt.foundDay.slice(0, 2) <= 2 ? y + 1 : y}-${state.opt.foundDay}`;
+    if (!isOff(fd, H, DM)) DM.set(fd, "개교기념일");
+  }
+  if (state.opt.suneung) DM.set(suneung, "수능 시험장 준비(재량휴업)");
+  if (state.opt.bridge) {
+    const c = findBridges(d.sem1Start, `${y}-12-31`, H, DM).filter(s => (s <= d.sem1End) || s >= d.sem2Start);
+    let room = state.opt.maxBridge - [...DM.values()].filter(v => v === "재량휴업일").length;
+    for (const s of c) { if (room-- <= 0) break; DM.set(s, "재량휴업일"); }
+  }
+  const remain = state.target - countSchool(d.sem1Start, d.sem1End, H, DM);
+  if (state.mode === "jan") { d.sem2End = nthSchoolDay(d.sem2Start, remain, H, DM); d.springStart = d.yearEnd = ""; }
+  else {
+    const winter = lastSchoolDayUpTo(`${y}-12-24`, H, DM), n2 = countSchool(d.sem2Start, winter, H, DM);
+    if (n2 >= remain) { d.sem2End = nthSchoolDay(d.sem2Start, remain, H, DM); d.springStart = d.yearEnd = ""; state.mode = "jan"; }
+    else {
+      d.sem2End = winter; d.springStart = firstSchoolDayFrom(`${y + 1}-02-02`, H, DM);
+      d.yearEnd = nthSchoolDay(d.springStart, remain - n2, H, DM);
+      if (d.yearEnd > periodEnd()) {
+        d.yearEnd = lastSchoolDayUpTo(periodEnd(), H, DM);
+        d.sem2End = nthSchoolDay(d.sem2Start, remain - countSchool(d.springStart, d.yearEnd, H, DM), H, DM);
+      }
     }
   }
-  if (state.opt.exams && (L === "middle" || L === "high")) {
-    const n = L === "high" ? 4 : 3;
-    const span = (from, name) => { const [a, b] = examSpan(from, n, H, DM); ev(a, name, "exam", b); };
+  state.disc = [...DM].map(([date, name]) => ({ date, name })).sort((a, b) => a.date < b.date ? -1 : 1);
+
+  const ev = (start, name, type, o = {}) => state.events.push(Object.assign({ id: ++uid, start, end: start, name, type, grades: [1, 2, 3], pFrom: null, pTo: null, treat: "none", half: false, restOff: false }, o));
+  if (state.opt.events) {
+    ev(d.sem1Start, "입학식·시업식", "ceremony", { treat: "auto", pFrom: 1, pTo: 2 });
+    ev(d.sem1End, "여름방학식", "ceremony", { treat: "auto", pFrom: 4, pTo: 4, restOff: false });
+    ev(d.sem2Start, "2학기 개학식", "ceremony", { treat: "auto", pFrom: 1, pTo: 1 });
+    if (state.mode === "jan") ev(d.sem2End, "졸업식·종업식", "ceremony", { treat: "auto" });
+    else { ev(d.sem2End, "겨울방학식", "ceremony", { treat: "auto", pFrom: 4, pTo: 4 }); ev(d.springStart, "개학식", "ceremony", { treat: "auto", pFrom: 1, pTo: 1 }); ev(d.yearEnd, "졸업식·종업식", "ceremony", { treat: "auto" }); }
+    ev(nearestSchoolDay(`${y}-03-19`, H, DM), "학부모총회", "event");
+    ev(nearestSchoolDay(`${y}-03-12`, H, DM), "동아리 조직", "event", { treat: "club", pFrom: 6, pTo: 7 });
+    ev(nearestSchoolDay(`${y}-05-14`, H, DM), "체육대회", "event", { treat: "auto" });
+    ev(nearestSchoolDay(`${y}-05-28`, H, DM), "진로 체험의 날", "event", { treat: "career" });
+    ev(nearestSchoolDay(`${y}-10-27`, H, DM), "진로 박람회", "event", { treat: "career", grades: [1, 2] });
+    ev(nearestSchoolDay(`${y}-12-22`, H, DM), "학교축제", "event", { treat: "auto", grades: [1, 2] });
+  }
+  if (state.opt.exams) {
+    const span = (from, name) => { const [a, b] = examSpan(from, 4, H, DM); ev(a, name, "exam", { end: b, treat: "exam", pFrom: 1, pTo: 3, restOff: true }); };
     span(weekdayOnOrAfter(`${y}-04-22`, 1), "1학기 1차 지필평가");
-    const sem1Final = addDays(d.sem1End, -16);
-    span(weekdayOnOrAfter(sem1Final, 1), "1학기 2차 지필평가");
-    // 2학기 중간: 추석·개천절을 피해 10월 중순
+    span(weekdayOnOrAfter(addDays(d.sem1End, -16), 1), "1학기 2차 지필평가");
     span(weekdayOnOrAfter(`${y}-10-12`, 1), "2학기 1차 지필평가");
-    if (L === "high") {
-      const nov = weekdayOnOrAfter(`${y}-11-01`, 4); const suneung = addDays(nov, 14); // 11월 셋째 목요일
-      ev(suneung, "대학수학능력시험", "exam");
-      span(weekdayOnOrAfter(`${y}-12-02`, 1), "2학기 2차 지필평가");
-    } else span(weekdayOnOrAfter(`${y}-12-07`, 1), "2학기 2차 지필평가");
+    span(weekdayOnOrAfter(`${y}-12-01`, 1), "2학기 2차 지필평가 (3학년 11월 중)");
+    const mock = (s, name, grades) => ev(nearestSchoolDay(s, H, DM), name + " (날짜 확인)", "exam", { grades });
+    mock(addDays(weekdayOnOrAfter(`${y}-03-01`, 4), 21), "전국연합학력평가", [1, 2, 3]);
+    mock(weekdayOnOrAfter(`${y}-06-01`, 4), "6월 모의평가·학력평가", [1, 2, 3]);
+    mock(weekdayOnOrAfter(`${y}-09-01`, 3), "9월 모의평가·학력평가", [1, 2, 3]);
+    mock(addDays(weekdayOnOrAfter(`${y}-10-01`, 3), 14), "10월 학력평가", [3]);
+    mock(addDays(weekdayOnOrAfter(`${y}-11-01`, 3), 6), "11월 학력평가", [1, 2]);
+    ev(suneung, "대학수학능력시험", "exam");
   }
   state.events.sort((a, b) => a.start < b.start ? -1 : 1);
   writeSettings(); save(); render();
@@ -568,70 +680,59 @@ function fitToTarget() {
   readSettings();
   const H = holidayMap(), DM = discMap(), d = state.dates;
   if (!d.sem1Start || !d.sem1End || !d.sem2Start) { toast("1학기 개학·여름방학식·2학기 개학일을 먼저 정하세요"); return; }
-  const sem1 = countSchool(d.sem1Start, d.sem1End, H, DM);
-  let remain = state.target - sem1;
+  const remain = state.target - countSchool(d.sem1Start, d.sem1End, H, DM);
   const oldEnd = lastDay();
   if (state.mode === "jan" || !d.springStart) d.sem2End = nthSchoolDay(d.sem2Start, remain, H, DM);
-  else {
-    const n2 = countSchool(d.sem2Start, d.sem2End, H, DM);
-    d.yearEnd = nthSchoolDay(d.springStart, Math.max(1, remain - n2), H, DM);
-  }
-  // 종업식 행사도 따라 이동
-  for (const e of state.events) if (e.start === oldEnd && /종업|졸업/.test(e.name)) { e.start = e.end = lastDay(); }
+  else d.yearEnd = nthSchoolDay(d.springStart, Math.max(1, remain - countSchool(d.sem2Start, d.sem2End, H, DM)), H, DM);
+  for (const e of state.events) if (e.start === oldEnd && /종업|졸업/.test(e.name)) e.start = e.end = lastDay();
   writeSettings(); save(); render(); toast(`종업일: ${fmt(lastDay())}`);
 }
 
-/* ========== 설정 입출력 ========== */
+/* ===== 설정 입출력 ===== */
 const $ = id => document.getElementById(id);
 const DATE_KEYS = ["sem1Start", "sem1End", "sem2Start", "sem2End", "springStart", "yearEnd"];
 function readSettings() {
   state.schoolName = $("schoolName").value.trim();
-  const lv = $("level").value;
-  if (lv !== state.level) { state.target = lv === "kinder" ? 180 : 190; $("target").value = state.target; }
-  state.level = lv;
   state.year = +$("year").value;
   state.target = +$("target").value || 190;
+  state.minCount = +$("minCount").value || 16;
+  state.examCounts = $("examCounts").checked;
   state.mode = $("mode").value;
-  state.opt.bridge = $("optBridge").checked;
-  state.opt.maxBridge = +$("maxBridge").value || 0;
-  state.opt.foundDay = $("foundDay").value.trim();
-  state.opt.exams = $("optExams").checked;
-  state.opt.events = $("optEvents").checked;
+  Object.assign(state.opt, { bridge: $("optBridge").checked, maxBridge: +$("maxBridge").value || 0, foundDay: $("foundDay").value.trim(),
+    suneung: $("optSuneung").checked, exams: $("optExams").checked, events: $("optEvents").checked });
   for (const k of DATE_KEYS) state.dates[k] = $("d_" + k).value;
 }
 function writeSettings() {
-  $("schoolName").value = state.schoolName; $("level").value = state.level; $("year").value = state.year;
-  $("target").value = state.target; $("mode").value = state.mode;
+  $("schoolName").value = state.schoolName; $("year").value = state.year; $("target").value = state.target;
+  $("minCount").value = state.minCount; $("examCounts").checked = !!state.examCounts; $("mode").value = state.mode;
   $("optBridge").checked = state.opt.bridge; $("maxBridge").value = state.opt.maxBridge; $("foundDay").value = state.opt.foundDay;
-  $("optExams").checked = state.opt.exams; $("optEvents").checked = state.opt.events;
+  $("optSuneung").checked = state.opt.suneung; $("optExams").checked = state.opt.exams; $("optEvents").checked = state.opt.events;
   for (const k of DATE_KEYS) $("d_" + k).value = state.dates[k] || "";
   document.querySelectorAll(".feb-only").forEach(el => el.style.display = state.mode === "feb" ? "" : "none");
 }
 
-/* ========== 렌더링 ========== */
-let C = null;
-const LEVEL_NAME = { kinder: "유치원", elem: "초등학교", middle: "중학교", high: "고등학교" };
-const TYPE_NAME = { exam: "시험", ceremony: "식", event: "행사", note: "기타" };
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function eventsOn(s) { return state.events.filter(e => s >= e.start && s <= (e.end || e.start)); }
-
+/* ===== 렌더링 ===== */
+const schoolTitle = () => `${state.schoolName || "○○고등학교"} ${state.year}학년도`;
 function render() {
-  C = compute();
-  const title = `${state.schoolName || LEVEL_NAME[state.level]} ${state.year}학년도 학사일정`;
-  $("hdrSub").textContent = state.schoolName ? `${state.schoolName} · ${state.year}학년도` : `${state.year}학년도`;
-  $("printTitle").textContent = title + `  (수업일수 ${C.total}일)`;
-  document.title = title;
-  renderSummary(); renderWarnings(); renderCalendar(); renderList(); renderStats();
+  compute();
+  $("hdrSub").textContent = schoolTitle();
+  document.title = `${schoolTitle()} 학사일정`;
+  renderSummary(); renderWarnings(); renderCalendar(); renderWeek(); renderHours(); renderList(); renderDoc();
 }
 
+function chSum(g, t = 0) { const A = C.agg[g][t]; return A.auto + A.club + A.career; }
+function minCountFor(g, t) { const v = Object.values(C.agg[g][t].cnt).filter(x => x > 0); return v.length ? Math.min(...v) : 0; }
 function renderSummary() {
   const ok = C.total >= state.target, pct = Math.min(100, C.total / state.target * 100);
-  const vac = C.days.filter(d => d.vacation).length;
+  const chRows = G3.map(g => { const T = state.targets[g], tgt = T.auto + T.club + T.career, s = chSum(g); return `${g}학년 <b>${num(s)}</b> / ${tgt}${s < tgt ? ` <span style="color:var(--holiday)">(−${num(tgt - s)})</span>` : ""}`; }).join("<br>");
+  let worst = Infinity; for (const g of G3) for (const t of [1, 2]) { const m = minCountFor(g, t); if (m) worst = Math.min(worst, m); }
+  if (worst === Infinity) worst = 0;
+  const cls = worst < state.minCount ? "bad" : "ok";
   $("summary").innerHTML = `
     <div class="stat ${ok ? "ok" : "bad"}"><div class="k">총 수업일수</div><div class="v">${C.total}<small> / ${state.target}일</small></div><div class="bar"><i style="width:${pct}%;background:${ok ? "var(--ceremony)" : "var(--holiday)"}"></i></div></div>
-    <div class="stat"><div class="k">1학기</div><div class="v">${C.sem1}<small>일</small></div><div class="k">${state.dates.sem1Start ? fmtShort(state.dates.sem1Start) + " ~ " + fmtShort(state.dates.sem1End || state.dates.sem1Start) : "-"}</div></div>
-    <div class="stat"><div class="k">2학기</div><div class="v">${C.sem2}<small>일</small></div><div class="k">${state.dates.sem2Start ? fmtShort(state.dates.sem2Start) + " ~ " + fmtShort(lastDay() || state.dates.sem2Start) : "-"}</div></div>
-    <div class="stat"><div class="k">재량휴업일 · 방학일</div><div class="v">${state.disc.length}<small>일 · ${vac}일</small></div><div class="k">공휴일 ${[...C.H.keys()].filter(d => d >= periodStart() && d <= periodEnd()).length}일</div></div>`;
+    <div class="stat"><div class="k">학기별 수업일수</div><div class="v">${C.sem1}<small>일</small> · ${C.sem2}<small>일</small></div><div class="k">${state.dates.sem1Start ? fmtShort(state.dates.sem1Start) + " ~ " + fmtShort(lastDay() || state.dates.sem1Start) : "-"}</div></div>
+    <div class="stat"><div class="k">창체 배정 / 편성 (시간)</div><div class="mini">${chRows}</div></div>
+    <div class="stat ${cls}"><div class="k">학점제 점검 · 가장 적은 요일·교시</div><div class="v">${worst}<small>회 / 기준 ${state.minCount}회</small></div><div class="k">${worst < state.minCount ? "기준 미달 칸이 있습니다 → 시수 배정 탭" : "모든 학기·요일·교시 충족"}</div></div>`;
 }
 
 function renderWarnings() {
@@ -640,122 +741,487 @@ function renderWarnings() {
   for (const yy of [state.year, state.year + 1]) if (!LUNAR.seollal[yy]) W.push(["", `${yy}년 음력 공휴일 정보가 없습니다. 달력에서 공휴일을 직접 추가하세요.`]);
   if (C.total < state.target) W.push(["err", `수업일수가 ${state.target - C.total}일 부족합니다. 종업일을 늦추거나 재량휴업일을 줄이세요.`]);
   else if (C.total > state.target + 3) W.push(["", `수업일수가 법정 기준보다 ${C.total - state.target}일 많습니다. 🎯 버튼으로 종업일을 맞출 수 있습니다.`]);
+  for (const g of G3) { const n = C.agg[g][0].days; if (n < state.target && n !== C.total) W.push(["err", `${g}학년 등교 수업일수가 ${n}일입니다 (학년 휴업 일정 때문). 법정 ${state.target}일 미달.`]); }
   const order = [["1학기 개학", d.sem1Start], ["여름방학식", d.sem1End], ["2학기 개학", d.sem2Start], ["겨울방학식", d.sem2End]];
   if (state.mode === "feb") order.push(["2월 개학", d.springStart], ["종업식", d.yearEnd]);
   for (let i = 1; i < order.length; i++) if (order[i][1] && order[i - 1][1] && order[i][1] <= order[i - 1][1]) W.push(["err", `${order[i][0]}이(가) ${order[i - 1][0]}보다 앞에 있습니다.`]);
   for (const [n, s] of order) if (s && isOff(s, C.H, C.DM)) W.push(["", `${n}(${fmt(s)})이 휴일입니다.`]);
-  for (const e of state.events) if (e.type === "exam" && !/수학능력/.test(e.name)) {
-    for (const s of range(e.start, e.end || e.start)) { if (C.H.has(s) || C.DM.has(s)) { W.push(["", `${e.name} 기간에 휴업일(${fmtShort(s)})이 있습니다.`]); break; } }
+  // 일정 점검
+  for (const e of state.events) {
+    const len = (toD(e.end || e.start) - toD(e.start)) / 864e5 + 1;
+    if (len > 10) W.push(["", `「${e.name}」 기간이 ${len}일로 깁니다 (${fmtShort(e.start)}~${fmtShort(e.end)}). 날짜를 확인하세요.`]);
+    const ds = [...range(e.start, e.end || e.start)];
+    const offDays = ds.filter(s => { const r = C.byDate.get(s); return !r || !r.school; });
+    if (offDays.length === ds.length) {
+      const r = C.byDate.get(e.start);
+      const why = !r ? "학년도 밖" : r.vacation ? "방학" : r.weekend ? "주말" : r.holiday ? "공휴일" : r.disc ? "재량휴업일" : "수업 기간 밖";
+      if (!/수학능력/.test(e.name)) W.push(["", `「${e.name}」(${fmtShort(e.start)})이 ${why}에 잡혀 있어 시수에 반영되지 않습니다.`]);
+    } else if (e.treat !== "none" && offDays.length && e.type === "exam") W.push(["", `「${e.name}」 기간에 휴업일(${offDays.map(fmtShort).join(", ")})이 있습니다.`]);
+  }
+  // 같은 학년·교시 겹침
+  const seen = new Set();
+  for (const day of C.days) if (day.school) for (const g of G3) for (const sl of day.g[g].slots) if (sl.evs.length > 1) {
+    const k = day.date + g; if (seen.has(k)) continue; seen.add(k);
+    const names = sl.evs.map(id => (state.events.find(e => e.id === id) || {}).name).join(" / ");
+    W.push(["", `${fmtShort(day.date)} ${g}학년: 같은 교시에 일정이 겹칩니다 (${esc(names)}). 마지막 일정이 적용됩니다.`]);
   }
   const summerDays = d.sem1End && d.sem2Start ? (toD(d.sem2Start) - toD(d.sem1End)) / 864e5 - 1 : 0;
   if (summerDays && summerDays < 21) W.push(["", `여름방학이 ${summerDays}일로 짧습니다.`]);
-  $("warnings").innerHTML = W.map(([c, t]) => `<li class="${c}">${c === "err" ? "⛔" : "⚠️"} ${t}</li>`).join("");
+  const li = W.map(([c, t]) => `<li class="${c}">${c === "err" ? "⛔" : "⚠️"} ${t}</li>`);
+  $("warnings").innerHTML = li.length > 4 ? li.slice(0, 3).join("") + `<details><summary>일정 점검 결과 ${li.length - 3}건 더 보기</summary>${li.slice(3).join("")}</details>` : li.join("");
 }
 
-function renderCalendar() {
-  const byDate = new Map(C.days.map(d => [d.date, d]));
+function dayLabels(info, s, compact) {
+  let l = "";
+  if (info.holiday) l += `<span class="lbl h">${esc(info.holiday)}</span>`;
+  else if (info.disc) l += `<span class="lbl d">${esc(info.disc)}</span>`;
+  if (state.swaps[s]) l += `<span class="lbl sw">${DOW[state.swaps[s]]}요일 시간표</span>`;
+  for (const e of eventsOn(s)) l += `<span class="lbl ${e.type}" title="${esc(e.name)}">${esc(gradeTag(e) + e.name)}</span>`;
+  return l;
+}
+function monthsHtml() {
   let html = "";
   for (let i = 0; i < 12; i++) {
-    const y = state.year + (i >= 10 ? 1 : 0), m = ((i + 2) % 12) + 1;
-    const first = ymd(y, m, 1), nDays = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    let cnt = 0;
-    let cells = DOW.map((w, k) => `<div class="dow ${k === 0 ? "sun" : k === 6 ? "sat" : ""}">${w}</div>`).join("");
+    const y = state.year + (i >= 10 ? 1 : 0), m = ((i + 2) % 12) + 1, first = ymd(y, m, 1), nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    let cnt = 0, cells = DOW.map((w, k) => `<div class="dow ${k === 0 ? "sun" : k === 6 ? "sat" : ""}">${w}</div>`).join("");
     for (let k = 0; k < dow(first); k++) cells += `<div class="day empty"></div>`;
-    for (let dd = 1; dd <= nDays; dd++) {
-      const s = ymd(y, m, dd), info = byDate.get(s); if (info.school) cnt++;
-      const w = dow(s);
+    for (let dd = 1; dd <= nd; dd++) {
+      const s = ymd(y, m, dd), info = C.byDate.get(s), w = dow(s); if (info.school) cnt++;
       const cls = ["day", w === 0 ? "sun" : w === 6 ? "sat" : ""];
-      let lbls = "";
-      if (info.holiday) { cls.push("holiday"); lbls += `<span class="lbl h">${esc(info.holiday)}</span>`; }
-      else if (info.disc) { cls.push("disc"); lbls += `<span class="lbl d">${esc(info.disc)}</span>`; }
+      if (info.holiday) cls.push("holiday"); else if (info.disc) cls.push("disc");
       if (info.weekend && !info.holiday) cls.push("weekend");
-      if (info.vacation && !info.holiday && !info.weekend) { cls.push("vacation"); }
+      if (info.vacation && !info.holiday && !info.weekend) cls.push("vacation");
       if (!info.term && !info.vacation && !info.holiday && !info.weekend) cls.push("out");
-      if (info.school) cls.push("school");
-      for (const e of eventsOn(s)) lbls += `<span class="lbl ${e.type}" title="${esc(e.name)}">${esc(e.name)}</span>`;
-      if (info.vacation && !lbls && !info.weekend && dd % 7 === 3) lbls = `<span class="lbl v">방학</span>`;
-      cells += `<div class="${cls.join(" ")}" data-date="${s}"><span class="n">${dd}</span>${info.school ? `<span class="cnt">${info.cum}</span>` : ""}${lbls}</div>`;
+      if (state.swaps[s]) cls.push("swap");
+      cells += `<div class="${cls.join(" ")}" data-date="${s}"><span class="n">${dd}</span>${info.school ? `<span class="cnt">${info.cum}</span>` : ""}${dayLabels(info, s)}</div>`;
     }
     html += `<div class="month"><div class="month-head"><b>${m}월${m <= 2 ? ` <span>${y}</span>` : ""}</b><span>수업 ${cnt}일</span></div><div class="grid">${cells}</div></div>`;
   }
-  $("months").innerHTML = html;
+  return html;
 }
+function renderCalendar() { $("months").innerHTML = monthsHtml(); }
 
+/* --- 주간 교시표 --- */
+let wkMon = null;
+function renderWeek() {
+  if (!wkMon) wkMon = mondayOf(state.dates.sem1Start || periodStart());
+  $("wkDate").value = wkMon;
+  const g = +$("wkGrade").value;
+  const ds = [0, 1, 2, 3, 4].map(i => addDays(wkMon, i));
+  const maxP = Math.max(...G3.map(x => Math.max(...state.grades[x].periods)), 1);
+  let head = `<thead><tr><th style="width:54px">교시</th>`;
+  for (const s of ds) {
+    const r = C.byDate.get(s);
+    const st = !r ? "" : r.holiday ? r.holiday : r.disc ? r.disc : r.vacation ? "방학" : !r.term ? "" : "";
+    const sw = state.swaps[s];
+    head += `<th class="${sw ? "swaphd" : ""}" data-date="${s}" style="cursor:pointer">${fmtShort(s)}<br><small class="muted" style="font-weight:400">${sw ? DOW[sw] + "요일 시간표" : esc(st) || (r && r.school ? r.cum + "번째 수업일" : "")}</small></th>`;
+  }
+  head += `</tr></thead>`;
+  let body = "<tbody>";
+  for (let p = 1; p <= maxP; p++) {
+    body += `<tr><td class="p">${p}교시</td>`;
+    for (const s of ds) {
+      const r = C.byDate.get(s);
+      if (!r || !r.school) { body += `<td><div class="cell k-none"></div></td>`; continue; }
+      const gd = r.g[g], sl = gd.slots[p - 1];
+      if (!sl) { body += `<td><div class="cell k-none"></div></td>`; continue; }
+      const name = sl.k === "class" ? "수업" : TREAT[sl.k];
+      const cls = ["cell", "k-" + sl.k, gd.swapped ? "sw" : sl.changed ? "chg" : ""].join(" ");
+      body += `<td><div class="${cls}" data-date="${s}" data-p="${p}">${name}${sl.label && sl.k !== "class" ? `<small>${esc(sl.label)}</small>` : ""}${sl.half ? `<span class="half">½</span>` : ""}</div></td>`;
+    }
+    body += `</tr>`;
+  }
+  const tot = ds.map(s => { const r = C.byDate.get(s); return r && r.school ? r.g[g] : null; });
+  body += `<tr><td class="p">합계</td>${tot.map(x => `<td style="font-size:12px;padding:4px">${x ? `수업 ${x.sum.class}${x.sum.auto + x.sum.club + x.sum.career ? ` · 창체 ${num(x.sum.auto + x.sum.club + x.sum.career)}` : ""}${x.sum.exam ? ` · 시험 ${x.sum.exam}` : ""}` : ""}</td>`).join("")}</tr></tbody>`;
+  $("wkTable").innerHTML = head + body;
+  const nSchool = ds.filter(s => (C.byDate.get(s) || {}).school).length;
+  const term = ds.map(termOf).find(x => x) || 0;
+  $("wkInfo").textContent = `${g}학년 · ${term ? term + "학기 · " : ""}이번 주 수업일 ${nSchool}일`;
+}
+$("wkGrade").onchange = renderWeek;
+$("wkPrev").onclick = () => { wkMon = addDays(wkMon, -7); renderWeek(); };
+$("wkNext").onclick = () => { wkMon = addDays(wkMon, 7); renderWeek(); };
+$("wkDate").onchange = e => { if (e.target.value) { wkMon = mondayOf(e.target.value); renderWeek(); } };
+$("wkTable").addEventListener("click", e => {
+  const c = e.target.closest(".cell[data-p]");
+  if (c) { openDay(c.dataset.date, { grade: +$("wkGrade").value, p: +c.dataset.p }); return; }
+  const h = e.target.closest("th[data-date]"); if (h) openDay(h.dataset.date);
+});
+
+/* --- 시수 배정 --- */
+function renderHours() {
+  let gc = "", cc = "", tc = "";
+  for (const g of G3) {
+    const T = state.targets[g], A0 = C.agg[g][0], A1 = C.agg[g][1], A2 = C.agg[g][2];
+    const row = k => {
+      const tot = A0[k], diff = tot - T[k];
+      return `<tr><td>${AREA[k]}</td><td class="num"><input class="t" type="number" min="0" data-g="${g}" data-k="${k}" value="${T[k]}"></td>
+        <td class="num">${num(A1[k])}</td><td class="num">${num(A2[k])}</td><td class="num"><b>${num(tot)}</b></td>
+        <td class="num diff ${diff < 0 ? "neg" : diff > 0 ? "pos" : "zero"}">${diff > 0 ? "+" : ""}${num(diff)}</td></tr>`;
+    };
+    const tsum = T.auto + T.club + T.career, asum = chSum(g);
+    gc += `<div class="gcard"><h3>${g}학년 창체 시수배정</h3>
+      <table><thead><tr><th>영역</th><th class="num">편성</th><th class="num">1학기</th><th class="num">2학기</th><th class="num">배정</th><th class="num">차이</th></tr></thead><tbody>
+      ${row("auto")}${row("club")}${row("career")}
+      <tr><th>합계</th><th class="num">${tsum}</th><th class="num">${num(A1.auto + A1.club + A1.career)}</th><th class="num">${num(A2.auto + A2.club + A2.career)}</th><th class="num">${num(asum)}</th><th class="num diff ${asum < tsum ? "neg" : asum > tsum ? "pos" : "zero"}">${asum - tsum > 0 ? "+" : ""}${num(asum - tsum)}</th></tr>
+      </tbody></table>
+      <table style="margin-top:10px"><thead><tr><th>${g}학년 운영</th><th class="num">1학기</th><th class="num">2학기</th><th class="num">연간</th></tr></thead><tbody>
+      <tr><td>수업일수</td><td class="num">${A1.days}</td><td class="num">${A2.days}</td><td class="num"><b>${A0.days}</b></td></tr>
+      <tr><td>교과 수업 시수</td><td class="num">${A1.class}</td><td class="num">${A2.class}</td><td class="num">${A0.class}</td></tr>
+      <tr><td>창체 시수</td><td class="num">${num(chSum(g, 1))}</td><td class="num">${num(chSum(g, 2))}</td><td class="num">${num(asum)}</td></tr>
+      <tr><td>지필평가</td><td class="num">${A1.exam}</td><td class="num">${A2.exam}</td><td class="num">${A0.exam}</td></tr>
+      <tr><td>총 운영 시수</td><td class="num">${num(A1.total)}</td><td class="num">${num(A2.total)}</td><td class="num"><b>${num(A0.total)}</b></td></tr>
+      </tbody></table>
+      <p class="muted" style="font-size:11.5px;margin:6px 0 0">편성 시수는 예시 값입니다. 학교 교육과정 편성표에 맞게 고치세요.<br>창체 중 정규 시간표 고정분: 자율·자치 ${A0.fixedCh.auto} · 동아리 ${A0.fixedCh.club} · 진로 ${A0.fixedCh.career}. 나머지는 일정에서 배정.</p></div>`;
+
+    // 학점제 요일·교시 횟수
+    const G = state.grades[g];
+    const maxP = Math.max(...G.periods);
+    let t = "";
+    for (const term of [1, 2]) {
+      const cnt = C.agg[g][term].cnt;
+      t += `<table style="margin-bottom:8px"><thead><tr><th>${term}학기</th>${[1, 2, 3, 4, 5].map(w => `<th class="c">${DOW[w]}</th>`).join("")}</tr></thead><tbody>`;
+      for (let p = 1; p <= maxP; p++) {
+        t += `<tr><td>${p}교시</td>${[1, 2, 3, 4, 5].map(w => {
+          if (p > G.periods[w]) return `<td class="c muted">·</td>`;
+          if (G.fixed.some(f => f.dow === w && f.p === p)) return `<td class="c muted" title="정규 창체 시간">창</td>`;
+          const v = cnt[w + "-" + p] || 0;
+          return `<td class="c ${v < state.minCount ? "cnt-low" : v === state.minCount ? "cnt-edge" : ""}">${v}</td>`;
+        }).join("")}</tr>`;
+      }
+      t += `</tbody></table>`;
+    }
+    cc += `<div class="gcard"><h3>${g}학년</h3>${t}</div>`;
+
+    // 시간표 설정
+    tc += `<div class="gcard"><h3>${g}학년 정규 시간표</h3>
+      <div class="pgrid"><span></span>${[1, 2, 3, 4, 5].map(w => `<b style="text-align:center">${DOW[w]}</b>`).join("")}
+      <span class="muted">교시</span>${[1, 2, 3, 4, 5].map(w => `<input type="number" min="0" max="10" data-per="${g}" data-w="${w}" value="${G.periods[w]}">`).join("")}</div>
+      <div class="muted" style="font-size:12px;margin-top:10px">정규 시간표에 고정된 창체 시간</div>
+      <ul class="slot-list">${G.fixed.map((f, i) => `<li><span><span class="tag ${f.area}">${AREA[f.area]}</span> ${DOW[f.dow]}요일 ${f.p}교시</span><button class="small danger" data-delfix="${g}" data-i="${i}">삭제</button></li>`).join("") || `<li class="muted">없음</li>`}</ul>
+      <div class="row-btns">
+        <select data-fw="${g}" style="width:auto">${[1, 2, 3, 4, 5].map(w => `<option value="${w}">${DOW[w]}</option>`).join("")}</select>
+        <input type="number" data-fp="${g}" min="1" max="10" value="7" style="width:56px">
+        <select data-fa="${g}" style="width:auto"><option value="auto">자율·자치</option><option value="club">동아리</option><option value="career">진로</option></select>
+        <button class="small" data-addfix="${g}">추가</button>
+      </div>
+      ${g === 1 ? "" : `<div class="row-btns"><button class="small" data-copyfrom="${g}">1학년 설정 복사</button></div>`}</div>`;
+  }
+  $("gcards").innerHTML = gc; $("ccards").innerHTML = cc; $("tcards").innerHTML = tc;
+  const sw = Object.keys(state.swaps).sort();
+  $("swapInfo").textContent = sw.length ? `시간표 변경 ${sw.length}일: ` + sw.map(s => `${md(s)}→${DOW[state.swaps[s]]}`).join(", ") : "시간표 변경 없음";
+}
+$("tab-hours").addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("input.t")) { state.targets[t.dataset.g][t.dataset.k] = Math.max(0, +t.value || 0); }
+  else if (t.dataset.per) { state.grades[t.dataset.per].periods[+t.dataset.w] = Math.max(0, Math.min(10, +t.value || 0)); }
+  else return;
+  save(); render();
+});
+$("tab-hours").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.delfix) { state.grades[b.dataset.delfix].fixed.splice(+b.dataset.i, 1); }
+  else if (b.dataset.addfix) {
+    const g = b.dataset.addfix, w = +document.querySelector(`[data-fw="${g}"]`).value, p = +document.querySelector(`[data-fp="${g}"]`).value, area = document.querySelector(`[data-fa="${g}"]`).value;
+    const F = state.grades[g].fixed.filter(f => !(f.dow === w && f.p === p)); F.push({ dow: w, p, area }); F.sort((a, b) => a.dow - b.dow || a.p - b.p);
+    state.grades[g].fixed = F;
+  } else if (b.dataset.copyfrom) { state.grades[b.dataset.copyfrom] = JSON.parse(JSON.stringify(state.grades[1])); }
+  else return;
+  save(); render();
+});
+
+// 요일 균형: 기준 미달 요일을 여유 있는 요일의 수업일로 보충 (전 학년 공통 적용)
+function dowMin(g, t, w) {
+  const v = Object.entries(C.agg[g][t].cnt).filter(([k, n]) => k.startsWith(w + "-") && n > 0).map(([, n]) => n);
+  return v.length ? Math.min(...v) : Infinity;
+}
+function balanceDows() {
+  const before = Object.keys(state.swaps).length;
+  for (let iter = 0; iter < 40; iter++) {
+    compute();
+    let best = null;
+    for (const t of [1, 2]) for (let w = 1; w <= 5; w++) {
+      const lack = Math.max(...G3.map(g => { const m = dowMin(g, t, w); return m === Infinity ? 0 : state.minCount - m; }));
+      if (lack > 0 && (!best || lack > best.lack)) best = { t, w, lack };
+    }
+    if (!best) break;
+    // 여유 요일: 한 번 빼도 모든 학년이 기준 이상
+    let donor = null;
+    for (let w = 1; w <= 5; w++) {
+      if (w === best.w) continue;
+      const room = Math.min(...G3.map(g => dowMin(g, best.t, w))) - state.minCount;
+      if (room >= 1 && (!donor || room > donor.room)) donor = { w, room };
+    }
+    if (!donor) break;
+    const cand = C.days.filter(d => d.school && d.term === best.t && !state.swaps[d.date] && dow(d.date) === donor.w && !eventsOn(d.date).length).map(d => d.date);
+    if (!cand.length) break;
+    state.swaps[cand[cand.length - 1 - Math.floor(cand.length / 3)]] = best.w;
+  }
+  save(); render();
+  const added = Object.keys(state.swaps).length - before;
+  let worst = Infinity; for (const g of G3) for (const t of [1, 2]) for (let w = 1; w <= 5; w++) worst = Math.min(worst, dowMin(g, t, w));
+  toast(added ? `${added}일을 다른 요일 시간표로 바꿨습니다` + (worst < state.minCount ? " (일부는 여전히 부족)" : "") : worst < state.minCount ? "바꿀 수 있는 날이 없습니다. 일정·휴업일을 조정하세요" : "이미 모든 요일이 기준을 충족합니다");
+}
+$("tab-hours").addEventListener("click", e => {
+  if (e.target.id === "btnBalance") balanceDows();
+  if (e.target.id === "btnClearSwaps" && Object.keys(state.swaps).length && confirm("시간표 변경(요일 대체)을 모두 해제할까요?")) { state.swaps = {}; save(); render(); }
+});
+
+/* --- 일정 목록 --- */
+function vacRanges() {
+  const d = state.dates, v = [];
+  if (d.sem1End && d.sem2Start) v.push(["여름방학", addDays(d.sem1End, 1), addDays(d.sem2Start, -1)]);
+  if (state.mode === "feb" && d.sem2End && d.springStart) v.push(["겨울방학", addDays(d.sem2End, 1), addDays(d.springStart, -1)]);
+  if (lastDay() && lastDay() < periodEnd()) v.push([state.mode === "feb" ? "학년말 방학" : "겨울방학", addDays(lastDay(), 1), periodEnd()]);
+  return v;
+}
+const pText = e => e.pFrom || e.pTo ? `${e.pFrom || 1}~${e.pTo || "끝"}교시` : "";
 function listRows(all) {
-  const rows = [];
-  const d = state.dates;
-  const vacRanges = [];
-  if (d.sem1End && d.sem2Start) vacRanges.push(["여름방학", addDays(d.sem1End, 1), addDays(d.sem2Start, -1)]);
-  if (state.mode === "feb" && d.sem2End && d.springStart) vacRanges.push(["겨울방학", addDays(d.sem2End, 1), addDays(d.springStart, -1)]);
-  if (lastDay()) vacRanges.push([state.mode === "feb" ? "학년말 방학" : "겨울방학", addDays(lastDay(), 1), periodEnd()]);
+  const rows = [], vr = vacRanges();
   for (const day of C.days) {
-    const s = day.date, evs = eventsOn(s).filter(e => e.start === s || all);
-    const items = [];
+    const s = day.date, items = [];
     if (day.holiday) items.push(["h", "공휴일", day.holiday]);
     if (day.disc) items.push(["d", "재량휴업", day.disc]);
-    for (const e of evs) items.push([e.type, TYPE_NAME[e.type], e.name + (e.end && e.end !== e.start && !all ? ` (~${fmtShort(e.end)})` : "")]);
-    for (const [n, a, b] of vacRanges) if (s === a) items.push(["v", "방학", `${n} (~${fmtShort(b)})`]);
+    if (state.swaps[s]) items.push(["h", "시간표", `${DOW[state.swaps[s]]}요일 시간표로 운영`]);
+    for (const e of eventsOn(s)) if (e.start === s) {
+      const extra = [e.end !== e.start ? `~${fmtShort(e.end)}` : "", pText(e), e.treat !== "none" ? TREAT[e.treat] + (e.half ? "(반 나눔)" : "") : "", e.restOff ? "나머지 수업 없음" : ""].filter(Boolean).join(", ");
+      items.push([e.type, TYPE_NAME[e.type], gradeTag(e) + e.name + (extra ? ` (${extra})` : "")]);
+    }
+    for (const [n, a, b] of vr) if (s === a) items.push(["v", "방학", `${n} (~${fmtShort(b)})`]);
     if (all || items.length) rows.push({ s, day, items });
   }
   return rows;
 }
-function dayKind(day) {
-  if (day.school) return "수업일";
-  if (day.holiday) return "공휴일";
-  if (day.disc) return "재량휴업일";
-  if (day.weekend) return "주말";
-  if (day.vacation) return "방학";
-  return "-";
-}
+const dayKind = day => day.school ? "수업일" : day.holiday ? "공휴일" : day.disc ? "재량휴업일" : day.weekend ? "주말" : day.vacation ? "방학" : "-";
 function renderList() {
-  const all = $("listAllDays").checked;
-  const rows = listRows(all);
-  $("listTable").innerHTML = `<thead><tr><th>날짜</th><th>구분</th><th>내용</th><th class="num">누적 수업일</th></tr></thead><tbody>` +
-    rows.map(r => `<tr><td>${r.s.slice(0, 4)}. ${fmtShort(r.s)}</td><td>${dayKind(r.day)}</td><td>${r.items.map(([c, t, n]) => `<span class="tag ${c}">${t}</span> ${esc(n)}`).join("<br>")}</td><td class="num">${r.day.school ? r.day.cum : ""}</td></tr>`).join("") + `</tbody>`;
+  const rows = listRows($("listAllDays").checked);
+  $("listTable").innerHTML = `<thead><tr><th>날짜</th><th>구분</th><th>내용</th><th class="num">누적</th><th class="num">1학년</th><th class="num">2학년</th><th class="num">3학년</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td style="white-space:nowrap">${r.s.slice(0, 4)}. ${fmtShort(r.s)}</td><td>${dayKind(r.day)}</td><td>${r.items.map(([c, t, n]) => `<span class="tag ${c}">${t}</span> ${esc(n)}`).join("<br>")}</td><td class="num">${r.day.school ? r.day.cum : ""}</td>${G3.map(g => `<td class="num">${r.day.school ? num(r.day.g[g].total) + "h" : ""}</td>`).join("")}</tr>`).join("") + `</tbody>`;
 }
+$("listAllDays").onchange = renderList;
 
-function renderStats() {
-  const months = [];
+/* ===== 출력물 ===== */
+const docGrades = () => { const v = +$("docGrade").value; return v ? [v] : G3; };
+function signBox() { return `<table class="sign"><tr><th>담당</th><th>부장</th><th>교감</th><th>교장</th></tr><tr><td></td><td></td><td></td><td></td></tr></table>`; }
+function cellText(s, short) {
+  const r = C.byDate.get(s); if (!r) return "";
+  const a = [];
+  if (r.holiday) a.push(`<span class="red">${esc(r.holiday)}</span>`);
+  if (r.disc) a.push(`<span class="red">${esc(r.disc)}</span>`);
+  if (state.swaps[s]) a.push(`<span class="red">${DOW[state.swaps[s]]}요일 시간표</span>`);
+  for (const e of eventsOn(s)) {
+    const gs = docGrades(); if (!evGrades(e).some(g => gs.includes(g))) continue;
+    a.push(`<span class="${e.type === "exam" ? "blue" : ""}">${esc(gradeTag(e) + e.name)}${e.end !== e.start && e.start === s && !short ? `(~${md(e.end)})` : ""}</span>`);
+  }
+  return a.join("<br>");
+}
+function docWeekly(term) {
+  const T = terms().filter(t => t.key === term); if (!T.length) return "<p>학기 날짜를 먼저 정하세요.</p>";
+  const gs = docGrades();
+  let html = `<div class="doc"><h1>${schoolTitle()} ${term}학기 학사일정표</h1><div class="sub">${T.map(t => `${fmtShort(t.a)} ~ ${fmtShort(t.b)}`).join(", ")}</div>
+  <table class="wk"><thead><tr><th rowspan="2" style="width:34px">주</th><th rowspan="2" style="width:74px">기간</th>${[1, 2, 3, 4, 5].map(w => `<th rowspan="2">${DOW[w]}</th>`).join("")}${gs.map(g => `<th colspan="2">${g}학년</th>`).join("")}</tr>
+  <tr>${gs.map(() => `<th style="width:34px">일수</th><th style="width:38px">시수</th>`).join("")}</tr></thead><tbody>`;
+  let wk = 0; const tot = {};
+  for (const t of T) {
+    for (let mon = mondayOf(t.a); mon <= t.b; mon = addDays(mon, 7)) {
+      const ds = [0, 1, 2, 3, 4].map(i => addDays(mon, i));
+      const inTerm = ds.filter(s => s >= t.a && s <= t.b);
+      const sch = inTerm.filter(s => (C.byDate.get(s) || {}).school);
+      if (sch.length) wk++;
+      html += `<tr><td class="c">${sch.length ? wk : ""}</td><td class="c">${md(ds[0])}~${md(ds[4])}</td>`;
+      for (const s of ds) {
+        const r = C.byDate.get(s), off = !r || !r.school || s < t.a || s > t.b;
+        html += `<td class="dcell ${off ? "off" : ""}"><span class="dnum ${r && r.holiday ? "red" : ""}">${toD(s).getUTCDate()}</span> ${s >= t.a && s <= t.b ? cellText(s) : ""}</td>`;
+      }
+      for (const g of gs) {
+        let dn = 0, hn = 0;
+        for (const s of sch) { const x = C.byDate.get(s).g[g]; if (x.attend) dn++; hn += x.total; }
+        tot[g] = tot[g] || [0, 0]; tot[g][0] += dn; tot[g][1] += hn;
+        html += `<td class="num">${dn || ""}</td><td class="num">${hn ? num(hn) : ""}</td>`;
+      }
+      html += `</tr>`;
+    }
+  }
+  html += `<tr><th colspan="7">합계</th>${gs.map(g => `<th class="num">${tot[g] ? tot[g][0] : 0}</th><th class="num">${tot[g] ? num(tot[g][1]) : 0}</th>`).join("")}</tr></tbody></table>
+  <p style="font-size:10.5px;color:#555;margin-top:4px">시수 = 정규수업 + 창체 + 지필평가 교시 수 (수업 없음 처리한 교시는 제외). 반을 나눈 창체는 0.5시수로 계산.</p></div>`;
+  return html;
+}
+function docAnnual() {
+  return `<div class="doc"><h1>${schoolTitle()} 연간 학사일정</h1><div class="sub">수업일수 ${C.total}일 (1학기 ${C.sem1}일 · 2학기 ${C.sem2}일)</div><div class="months">${monthsHtml()}</div></div>`;
+}
+function docAnnualList() {
+  let html = `<div class="doc"><h1>${schoolTitle()} 연간 학사일정</h1><div class="sub">수업일수 ${C.total}일</div><table><thead><tr><th style="width:60px">월</th><th style="width:64px">수업일수</th><th>주요 일정</th><th style="width:220px">휴업일</th></tr></thead><tbody>`;
+  const vr = vacRanges();
   for (let i = 0; i < 12; i++) {
     const y = state.year + (i >= 10 ? 1 : 0), m = ((i + 2) % 12) + 1, pre = `${y}-${String(m).padStart(2, "0")}`;
     const ds = C.days.filter(d => d.date.startsWith(pre));
-    months.push({ y, m, school: ds.filter(d => d.school).length, hol: ds.filter(d => d.holiday && !d.weekend).length, disc: ds.filter(d => d.disc && !d.holiday).length, vac: ds.filter(d => d.vacation && !d.weekend && !d.holiday).length });
+    const ev = [], off = [];
+    for (const d of ds) {
+      for (const e of eventsOn(d.date)) if (e.start === d.date && evGrades(e).some(g => docGrades().includes(g))) ev.push(`${md(d.date)}${e.end !== e.start ? "~" + md(e.end) : ""} ${esc(gradeTag(e) + e.name)}`);
+      if (d.holiday && !d.weekend) off.push(`${md(d.date)} ${esc(d.holiday)}`);
+      if (d.disc) off.push(`${md(d.date)} ${esc(d.disc)}`);
+      for (const [n, a, b] of vr) if (d.date === a) ev.push(`${md(a)}~${md(b)} ${n}`);
+    }
+    html += `<tr><td class="c">${m}월</td><td class="c">${ds.filter(d => d.school).length}</td><td>${ev.join(", ")}</td><td>${off.join(", ")}</td></tr>`;
   }
-  let cum = 0;
-  $("monthTable").innerHTML = `<thead><tr><th>월</th><th class="num">수업일</th><th class="num">누계</th><th class="num">평일 공휴일</th><th class="num">재량휴업</th><th class="num">방학(평일)</th></tr></thead><tbody>` +
-    months.map(r => `<tr><td>${r.y}. ${r.m}월</td><td class="num"><b>${r.school}</b></td><td class="num">${cum += r.school}</td><td class="num">${r.hol || ""}</td><td class="num">${r.disc || ""}</td><td class="num">${r.vac || ""}</td></tr>`).join("") +
-    `<tr><th>합계</th><th class="num">${C.total}</th><th></th><th class="num">${months.reduce((a, r) => a + r.hol, 0)}</th><th class="num">${months.reduce((a, r) => a + r.disc, 0)}</th><th class="num">${months.reduce((a, r) => a + r.vac, 0)}</th></tr></tbody>`;
-  const per = t => [1, 2, 3, 4, 5].map(w => C.days.filter(d => d.school && dow(d.date) === w && (!t || d.term === t)).length);
-  const r1 = per(1), r2 = per(2), ra = per(0);
-  $("dowTable").innerHTML = `<thead><tr><th></th>${[1, 2, 3, 4, 5].map(w => `<th class="num">${DOW[w]}</th>`).join("")}</tr></thead><tbody>` +
-    [["1학기", r1], ["2학기", r2], ["전체", ra]].map(([n, r]) => `<tr><td>${n}</td>${r.map(v => `<td class="num">${v}</td>`).join("")}</tr>`).join("") + `</tbody>`;
-  const offs = {}; for (const d of C.days) if (d.term && !d.school && !d.weekend) { const k = d.holiday ? d.holiday.replace(/\(.*\)/, "") : d.disc; offs[k] = (offs[k] || 0) + 1; }
-  $("offTable").innerHTML = `<thead><tr><th>학기 중 평일 휴업 사유</th><th class="num">일수</th></tr></thead><tbody>` +
-    (Object.entries(offs).map(([k, v]) => `<tr><td>${esc(k)}</td><td class="num">${v}</td></tr>`).join("") || `<tr><td colspan="2" class="muted">없음</td></tr>`) + `</tbody>`;
+  return html + `<tr><th colspan="1">계</th><th>${C.total}</th><th colspan="2"></th></tr></tbody></table></div>`;
 }
+function miniMonth(y, m) {
+  const first = ymd(y, m, 1), nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  let h = `<div style="text-align:center;font-weight:700;font-size:11px">${y}. ${m}월</div><table class="mini"><tr>${DOW.map(w => `<th>${w}</th>`).join("")}</tr><tr>`;
+  for (let k = 0; k < dow(first); k++) h += "<td></td>";
+  for (let d = 1; d <= nd; d++) {
+    const s = ymd(y, m, d), r = C.byDate.get(s);
+    if (dow(s) === 0 && d > 1) h += "</tr><tr>";
+    h += `<td class="${(r && (r.holiday || r.disc)) || dow(s) === 0 ? "red" : ""}">${d}</td>`;
+  }
+  return h + "</tr></table>";
+}
+function docDesk(ym) {
+  const [y, m] = ym.split("-").map(Number), first = ymd(y, m, 1), nd = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const prev = m === 1 ? [y - 1, 12] : [y, m - 1], next = m === 12 ? [y + 1, 1] : [y, m + 1];
+  const ds = C.days.filter(d => d.date.startsWith(ym));
+  let h = `<div class="doc"><div class="deskhead"><div>${miniMonth(...prev)}</div><div><div class="bigm">${m}월</div><div class="sub" style="margin:0">${schoolTitle()} · 수업일 ${ds.filter(d => d.school).length}일</div></div><div>${miniMonth(...next)}</div></div>
+    <table class="desk"><thead><tr>${DOW.map((w, k) => `<th class="${k === 0 ? "red" : k === 6 ? "blue" : ""}">${w}</th>`).join("")}</tr></thead><tbody><tr>`;
+  for (let k = 0; k < dow(first); k++) h += "<td></td>";
+  for (let d = 1; d <= nd; d++) {
+    const s = ymd(y, m, d), r = C.byDate.get(s), w = dow(s);
+    if (w === 0 && d > 1) h += "</tr><tr>";
+    const red = w === 0 || (r && (r.holiday || r.disc));
+    h += `<td class="${r && !r.school && !r.weekend ? "off" : ""}"><span class="dnum ${red ? "red" : w === 6 ? "blue" : ""}" style="font-size:13px">${d}</span>${r && r.school ? `<span style="float:right;color:#999;font-size:9.5px">${r.cum}</span>` : ""}<br>${cellText(s, true)}</td>`;
+  }
+  const lastDow = dow(ymd(y, m, nd)); for (let k = lastDow; k < 6; k++) h += "<td></td>";
+  return h + `</tr></tbody></table><div class="memo">메모</div></div>`;
+}
+function docCh() {
+  let h = `<div class="doc"><h1>${schoolTitle()} 창의적 체험활동 운영 계획표</h1><div class="sub">영역: 자율·자치활동 · 동아리활동 · 진로활동</div>`;
+  for (const g of docGrades()) {
+    const T = state.targets[g], A = C.agg[g][0];
+    h += `<h2>${g}학년 <span style="font-weight:400;font-size:12px">편성 ${T.auto + T.club + T.career}시간 · 배정 ${num(chSum(g))}시간</span></h2>
+    <table><thead><tr><th>영역</th><th style="width:150px">일자</th><th style="width:80px">교시</th><th>활동명</th><th style="width:56px">시수</th></tr></thead><tbody>`;
+    for (const area of ["auto", "club", "career"]) {
+      const rows = [];
+      // 정규 고정 시간
+      for (const f of state.grades[g].fixed.filter(f => f.area === area)) {
+        let n = 0, a = null, b = null;
+        for (const d of C.days) if (d.school) { const sl = d.g[g].slots[f.p - 1]; if (d.g[g].effDow === f.dow && sl && sl.fixed && !sl.changed && sl.k === area) { n++; a = a || d.date; b = d.date; } }
+        if (n) rows.push([`${md(a)} ~ ${md(b)} 매주 ${DOW[f.dow]}`, `${f.p}교시`, `정규 ${AREA[area]} 시간`, n]);
+      }
+      // 일정 배정
+      const byEv = new Map();
+      for (const d of C.days) if (d.school) d.g[g].slots.forEach((sl, i) => {
+        if (sl.k !== area || !sl.changed) return;
+        const id = sl.evs[sl.evs.length - 1], key = id + "|" + d.date;
+        const o = byEv.get(key) || { date: d.date, name: sl.label, ps: [], w: 0 }; o.ps.push(i + 1); o.w += sl.w; byEv.set(key, o);
+      });
+      for (const o of [...byEv.values()].sort((a, b) => a.date < b.date ? -1 : 1))
+        rows.push([fmtShort(o.date), o.ps.length > 1 ? `${o.ps[0]}~${o.ps[o.ps.length - 1]}교시` : `${o.ps[0]}교시`, esc(o.name), o.w]);
+      const sum = rows.reduce((a, r) => a + r[3], 0);
+      rows.forEach((r, i) => { h += `<tr>${i === 0 ? `<td rowspan="${rows.length + 1}" class="c"><b>${AREA[area]}</b><br><span style="font-size:10.5px">편성 ${T[area]}</span></td>` : ""}<td>${r[0]}</td><td class="c">${r[1]}</td><td>${r[2]}</td><td class="num">${num(r[3])}</td></tr>`; });
+      if (!rows.length) h += `<tr><td class="c" rowspan="2"><b>${AREA[area]}</b><br><span style="font-size:10.5px">편성 ${T[area]}</span></td><td colspan="4" style="color:#888">배정 없음</td></tr>`;
+      h += `<tr><th colspan="3" style="text-align:right">소계 (편성 대비 ${sum - T[area] >= 0 ? "+" : ""}${num(sum - T[area])})</th><th class="num">${num(sum)}</th></tr>`;
+    }
+    h += `</tbody></table>`;
+  }
+  return h + `</div>`;
+}
+function docPlan() {
+  const d = state.dates, vr = vacRanges();
+  let h = `<div class="doc">${signBox()}<h1 style="text-align:left">${state.year}학년도 수업일수 및 수업시수 운영 계획</h1><div class="sub" style="text-align:left">${esc(state.schoolName || "○○고등학교")}</div><div style="clear:both"></div>
+  <h2>1. 기본 방침</h2><ul class="plain">
+    <li>법정 수업일수 ${state.target}일 이상을 확보한다. (계획 ${C.total}일)</li>
+    <li>고교학점제 운영 기준(1학점 = 50분 × ${state.minCount}회)에 따라 학기별 요일·교시별 수업 횟수를 확보한다.</li>
+    <li>창의적 체험활동은 학년별 편성 시수에 맞추어 자율·자치활동, 동아리활동, 진로활동으로 운영한다.</li></ul>
+  <h2>2. 학기별 운영 기간</h2><table><thead><tr><th>구분</th><th>기간</th><th>수업일수</th></tr></thead><tbody>
+    <tr><td class="c">1학기</td><td>${d.sem1Start ? fmt(d.sem1Start) + " ~ " + fmt(d.sem1End) : ""}</td><td class="num">${C.sem1}</td></tr>
+    <tr><td class="c">2학기</td><td>${d.sem2Start ? fmt(d.sem2Start) + " ~ " + fmt(d.sem2End) : ""}${state.mode === "feb" && d.springStart ? `, ${fmt(d.springStart)} ~ ${fmt(d.yearEnd)}` : ""}</td><td class="num">${C.sem2}</td></tr>
+    ${vr.map(([n, a, b]) => `<tr><td class="c">${n}</td><td>${fmt(a)} ~ ${fmt(b)}</td><td></td></tr>`).join("")}
+    <tr><th>계</th><th></th><th class="num">${C.total}</th></tr></tbody></table>
+  <h2>3. 학년별 수업일수·수업시수</h2><table><thead><tr><th rowspan="2">학년</th><th rowspan="2">학기</th><th rowspan="2">수업일수</th><th rowspan="2">교과 수업</th><th colspan="4">창의적 체험활동</th><th rowspan="2">지필평가</th><th rowspan="2">계</th></tr>
+    <tr><th>자율·자치</th><th>동아리</th><th>진로</th><th>소계</th></tr></thead><tbody>`;
+  for (const g of G3) for (const t of [1, 2, 0]) {
+    const A = C.agg[g][t];
+    h += `<tr>${t === 1 ? `<td class="c" rowspan="3">${g}학년</td>` : ""}<td class="c">${t ? t + "학기" : "<b>계</b>"}</td><td class="num">${A.days}</td><td class="num">${A.class}</td><td class="num">${num(A.auto)}</td><td class="num">${num(A.club)}</td><td class="num">${num(A.career)}</td><td class="num">${num(A.auto + A.club + A.career)}</td><td class="num">${A.exam}</td><td class="num"><b>${num(A.total)}</b></td></tr>`;
+  }
+  h += `</tbody></table><h2>4. 월별 수업일수</h2><table><thead><tr>${[3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 1, 2].map(m => `<th>${m}월</th>`).join("")}<th>계</th></tr></thead><tbody><tr>`;
+  for (let i = 0; i < 12; i++) { const y = state.year + (i >= 10 ? 1 : 0), m = ((i + 2) % 12) + 1, pre = `${y}-${String(m).padStart(2, "0")}`; h += `<td class="c">${C.days.filter(x => x.school && x.date.startsWith(pre)).length}</td>`; }
+  h += `<td class="c"><b>${C.total}</b></td></tr></tbody></table>
+  <h2>5. 학기 중 휴업일</h2><table><thead><tr><th style="width:150px">일자</th><th>사유</th><th style="width:120px">구분</th></tr></thead><tbody>`;
+  for (const x of C.days) if (x.term && !x.weekend && (x.holiday || x.disc)) h += `<tr><td>${fmt(x.date)}</td><td>${esc(x.holiday || x.disc)}</td><td class="c">${x.holiday ? "공휴일" : "재량휴업일"}</td></tr>`;
+  h += `</tbody></table><h2>6. 학점제 요일별 최소 수업 횟수 (기준 ${state.minCount}회)</h2><table><thead><tr><th>학년</th><th>학기</th>${[1, 2, 3, 4, 5].map(w => `<th>${DOW[w]}</th>`).join("")}<th>판정</th></tr></thead><tbody>`;
+  for (const g of G3) for (const t of [1, 2]) {
+    const cnt = C.agg[g][t].cnt;
+    const mins = [1, 2, 3, 4, 5].map(w => { const v = Object.entries(cnt).filter(([k, n]) => k.startsWith(w + "-") && n > 0).map(([, n]) => n); return v.length ? Math.min(...v) : 0; });
+    const ok = mins.every(v => v === 0 || v >= state.minCount);
+    h += `<tr>${t === 1 ? `<td class="c" rowspan="2">${g}학년</td>` : ""}<td class="c">${t}학기</td>${mins.map(v => `<td class="c ${v && v < state.minCount ? "red" : ""}">${v || "-"}</td>`).join("")}<td class="c">${ok ? "적합" : '<span class="red">보완 필요</span>'}</td></tr>`;
+  }
+  return h + `</tbody></table></div>`;
+}
+function docHtml(type) {
+  switch (type) {
+    case "week1": return docWeekly(1);
+    case "week2": return docWeekly(2);
+    case "annual": return docAnnual();
+    case "annualList": return docAnnualList();
+    case "desk": return docDesk($("docMonth").value || `${state.year}-03`);
+    case "ch": return docCh();
+    case "plan": return docPlan();
+  }
+  return "";
+}
+function renderDoc() {
+  const sel = $("docMonth"), cur = sel.value;
+  sel.innerHTML = [...Array(12)].map((_, i) => { const y = state.year + (i >= 10 ? 1 : 0), m = ((i + 2) % 12) + 1; return `<option value="${y}-${String(m).padStart(2, "0")}">${y}. ${m}월</option>`; }).join("");
+  if (cur && cur.startsWith(String(state.year)) || cur.startsWith(String(state.year + 1))) sel.value = cur;
+  const t = $("docType").value;
+  sel.hidden = t !== "desk";
+  $("docGrade").hidden = t === "annual" || t === "plan";
+  if (!$("tab-docs").hidden) $("docPreview").innerHTML = docHtml(t);
+}
+$("docType").onchange = renderDoc; $("docMonth").onchange = renderDoc; $("docGrade").onchange = renderDoc;
+function doPrint(html) { $("printArea").innerHTML = html; window.print(); }
+$("btnPrint").onclick = () => doPrint(docHtml($("docType").value));
+$("btnPrintAll").onclick = () => {
+  const parts = ["plan", "week1", "week2", "annual", "annualList", "ch"].map(docHtml);
+  const months = [...$("docMonth").options].map(o => docDesk(o.value));
+  doPrint([...parts, ...months].map(p => `<div class="page-break">${p}</div>`).join(""));
+};
 
-/* ========== 날짜 모달 ========== */
-let mDay = null;
-function openDay(s) {
-  mDay = s; const info = C.days.find(d => d.date === s);
-  $("mDate").textContent = `${s.slice(0, 4)}년 ${fmt(s)}`;
+/* ===== 날짜·칸 편집 모달 ===== */
+let mDay = null, mCtx = null;
+function openDay(s, ctx) {
+  mDay = s; mCtx = ctx || null;
+  const info = C.byDate.get(s);
+  if (!info) return;
+  $("mDate").textContent = `${s.slice(0, 4)}년 ${fmt(s)}${ctx ? ` · ${ctx.grade}학년 ${ctx.p}교시` : ""}`;
   $("mStatus").textContent = `${dayKind(info)}${info.school ? ` · ${info.cum}번째 수업일` : ""}${info.term ? ` · ${info.term}학기` : ""}`;
   const items = [];
   if (info.holiday) {
     const custom = state.customHolidays.some(h => h.date === s);
     items.push(`<li><span><span class="tag h">공휴일</span> ${esc(info.holiday)}</span><button class="small danger" data-act="${custom ? "delCustomH" : "removeH"}">${custom ? "삭제" : "이 날 수업일로"}</button></li>`);
-  } else if (state.removedHolidays.includes(s)) {
-    items.push(`<li><span class="muted">제외한 공휴일</span><button class="small" data-act="restoreH">공휴일 복원</button></li>`);
-  }
+  } else if (state.removedHolidays.includes(s)) items.push(`<li><span class="muted">제외한 공휴일</span><button class="small" data-act="restoreH">공휴일 복원</button></li>`);
   if (info.disc) items.push(`<li><span><span class="tag d">재량휴업</span> ${esc(info.disc)}</span><button class="small danger" data-act="delDisc">해제</button></li>`);
-  for (const e of eventsOn(s)) items.push(`<li><span><span class="tag ${e.type}">${TYPE_NAME[e.type]}</span> ${esc(e.name)}${e.end !== e.start ? ` <span class="muted">(${fmtShort(e.start)}~${fmtShort(e.end)})</span>` : ""}</span><button class="small danger" data-act="delEv" data-id="${e.id}">삭제</button></li>`);
+  let evs = eventsOn(s);
+  if (ctx) evs = evs.filter(e => evGrades(e).includes(ctx.grade));
+  for (const e of evs) {
+    const detail = [pText(e), e.treat !== "none" ? TREAT[e.treat] : "", e.half ? "반 나눔" : "", e.restOff ? "나머지 수업 없음" : ""].filter(Boolean).join(" · ");
+    items.push(`<li><span><span class="tag ${e.type}">${TYPE_NAME[e.type]}</span> ${esc(gradeTag(e) + e.name)}${e.end !== e.start ? ` <span class="muted">(${fmtShort(e.start)}~${fmtShort(e.end)})</span>` : ""}${detail ? `<br><span class="muted" style="font-size:12px">${detail}</span>` : ""}</span><button class="small danger" data-act="delEv" data-id="${e.id}">삭제</button></li>`);
+  }
+  if (ctx && info.school) {
+    const sl = info.g[ctx.grade].slots[ctx.p - 1];
+    if (sl && sl.fixed) items.push(`<li><span class="muted">정규 시간표 고정: ${AREA[state.grades[ctx.grade].fixed.find(f => f.dow === info.g[ctx.grade].effDow && f.p === ctx.p).area]} (시수 배정 탭에서 변경)</span></li>`);
+  }
   $("mItems").innerHTML = items.join("") || `<li class="muted">등록된 일정이 없습니다.</li>`;
   $("mEvName").value = ""; $("mEvEnd").value = ""; $("mOffName").value = "";
+  $("mPFrom").value = ctx ? ctx.p : ""; $("mPTo").value = ctx ? ctx.p : "";
+  $("mTreat").value = ctx ? "auto" : "none"; $("mEvType").value = "event";
+  $("mHalf").checked = false; $("mRestOff").checked = false;
+  document.querySelectorAll(".mG").forEach(c => c.checked = ctx ? +c.value === ctx.grade : true);
+  $("mSwap").value = state.swaps[s] || "";
   $("modalBg").classList.add("open"); $("mEvName").focus();
 }
 function closeModal() { $("modalBg").classList.remove("open"); mDay = null; }
-function afterEdit() { save(); render(); if (mDay) openDay(mDay); }
-
+function afterEdit() { save(); render(); if (mDay) openDay(mDay, mCtx); }
 $("mItems").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const s = mDay;
   switch (b.dataset.act) {
@@ -767,67 +1233,69 @@ $("mItems").addEventListener("click", e => {
   }
   afterEdit();
 });
+$("mEvType").onchange = () => { if ($("mEvType").value === "exam" && $("mTreat").value === "none") $("mTreat").value = "exam"; };
 $("mAddEv").onclick = () => {
-  const name = $("mEvName").value.trim(); if (!name) { $("mEvName").focus(); return; }
+  const treat = $("mTreat").value;
+  const name = $("mEvName").value.trim() || (AREA[treat] ? AREA[treat] + "활동" : treat === "exam" ? "지필평가" : treat === "off" ? "수업 없음" : "");
+  if (!name) { $("mEvName").focus(); return; }
   let end = $("mEvEnd").value || mDay; if (end < mDay) end = mDay;
-  state.events.push({ id: ++uid, start: mDay, end, name, type: $("mEvType").value });
+  const grades = [...document.querySelectorAll(".mG:checked")].map(c => +c.value);
+  if (!grades.length) { toast("대상 학년을 고르세요"); return; }
+  let pFrom = +$("mPFrom").value || null, pTo = +$("mPTo").value || null;
+  if (pFrom && pTo && pTo < pFrom) [pFrom, pTo] = [pTo, pFrom];
+  state.events.push({ id: ++uid, start: mDay, end, name, type: $("mEvType").value, grades, pFrom, pTo, treat, half: $("mHalf").checked, restOff: $("mRestOff").checked });
   state.events.sort((a, b) => a.start < b.start ? -1 : 1);
   afterEdit();
 };
 $("mEvName").addEventListener("keydown", e => { if (e.key === "Enter") $("mAddEv").click(); });
 $("mAddOff").onclick = () => {
-  const type = $("mOffType").value;
-  const name = $("mOffName").value.trim() || (type === "disc" ? "재량휴업일" : "휴일");
+  const type = $("mOffType").value, name = $("mOffName").value.trim() || (type === "disc" ? "재량휴업일" : "휴일");
   if (type === "disc") { state.disc = state.disc.filter(x => x.date !== mDay); state.disc.push({ date: mDay, name }); state.disc.sort((a, b) => a.date < b.date ? -1 : 1); }
   else { state.customHolidays = state.customHolidays.filter(x => x.date !== mDay); state.customHolidays.push({ date: mDay, name }); state.removedHolidays = state.removedHolidays.filter(x => x !== mDay); }
   afterEdit();
 };
+$("mSwap").onchange = () => { const v = $("mSwap").value; if (v && +v !== dow(mDay)) state.swaps[mDay] = +v; else delete state.swaps[mDay]; afterEdit(); };
 $("mClose").onclick = closeModal;
 $("modalBg").addEventListener("click", e => { if (e.target === $("modalBg")) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 $("months").addEventListener("click", e => { const c = e.target.closest(".day[data-date]"); if (c) openDay(c.dataset.date); });
 
-/* ========== 내보내기 ========== */
+/* ===== 파일 내보내기 ===== */
 function download(name, content, type) {
-  const blob = content instanceof Blob ? content : new Blob([content], { type });
-  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type })); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 const baseName = () => `${state.schoolName || "학사일정"}_${state.year}학년도`;
 function tableData() {
-  // 나이스 학사일정 입력 참고용: 일자, 요일, 수업일 여부, 휴업 구분, 행사명
-  const head = ["일자", "요일", "학기", "수업일여부", "휴업구분", "행사명", "누적수업일"];
-  const rows = C.days.map(d => {
+  const head = ["일자", "요일", "학기", "수업일여부", "휴업구분", "행사명", "누적수업일", "1학년시수", "2학년시수", "3학년시수", "시간표변경"];
+  return [head, ...C.days.map(d => {
     const names = [];
-    if (d.holiday) names.push(d.holiday);
-    if (d.disc) names.push(d.disc);
-    for (const e of eventsOn(d.date)) names.push(e.name);
-    if (d.vacation && !d.holiday && !d.weekend && !names.length) names.push("방학");
+    if (d.holiday) names.push(d.holiday); if (d.disc) names.push(d.disc);
+    for (const e of eventsOn(d.date)) names.push(gradeTag(e) + e.name);
     const off = d.school ? "" : d.holiday ? "공휴일" : d.disc ? "재량휴업일" : d.weekend ? (dow(d.date) === 0 ? "일요일" : "토요일") : d.vacation ? "방학" : "";
-    return [d.date, DOW[dow(d.date)], d.term ? `${d.term}학기` : "", d.school ? "수업일" : "휴업일", off, names.join(", "), d.school ? d.cum : ""];
-  });
-  return [head, ...rows];
+    return [d.date, DOW[dow(d.date)], d.term ? `${d.term}학기` : "", d.school ? "수업일" : "휴업일", off, names.join(", "), d.school ? d.cum : "",
+      ...G3.map(g => d.school ? num(d.g[g].total) : ""), state.swaps[d.date] ? DOW[state.swaps[d.date]] + "요일" : ""];
+  })];
 }
 $("btnCsv").onclick = () => {
   const csv = tableData().map(r => r.map(v => { v = String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; }).join(",")).join("\r\n");
   download(baseName() + ".csv", "﻿" + csv, "text/csv;charset=utf-8");
 };
 $("btnXls").onclick = () => {
-  const data = tableData();
   const sheet = (title, rows) => `<table border="1"><caption><b>${esc(title)}</b></caption>${rows.map((r, i) => `<tr>${r.map(v => i === 0 ? `<th style="background:#e6eef9">${esc(v)}</th>` : `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</table>`;
-  const evRows = [["시작일", "종료일", "구분", "행사명"], ...state.events.map(e => [e.start, e.end, TYPE_NAME[e.type], e.name])];
-  const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body>
-    ${sheet(`${baseName()} 일자별 학사일정 (총 수업일수 ${C.total}일)`, data)}<br>${sheet("행사·시험 목록", evRows)}</body></html>`;
+  const evRows = [["시작일", "종료일", "구분", "일정명", "대상학년", "교시", "시수처리", "반나눔", "나머지수업없음"],
+    ...state.events.map(e => [e.start, e.end, TYPE_NAME[e.type], e.name, evGrades(e).join(","), pText(e) || "전일", TREAT[e.treat], e.half ? "O" : "", e.restOff ? "O" : ""])];
+  const html = `<html><head><meta charset="utf-8"></head><body>${sheet(`${baseName()} 일자별 학사일정 (수업일수 ${C.total}일)`, tableData())}<br>${sheet("일정 목록", evRows)}<br>${docPlan()}</body></html>`;
   download(baseName() + ".xls", "﻿" + html, "application/vnd.ms-excel");
 };
 $("btnIcs").onclick = () => {
-  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//haksa-generator//KO", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${baseName()}`];
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//haksa-hs//KO", "CALSCALE:GREGORIAN", `X-WR-CALNAME:${baseName()}`];
   const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-  const vev = (a, b, name, i) => L.push("BEGIN:VEVENT", `UID:${a}-${i}@haksa`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${a.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(b, 1).replace(/-/g, "")}`, `SUMMARY:${name.replace(/[,;]/g, "\\$&")}`, "END:VEVENT");
   let i = 0;
-  for (const e of state.events) vev(e.start, e.end || e.start, e.name, i++);
-  for (const x of state.disc) vev(x.date, x.date, x.name, i++);
-  for (const r of listRows(false)) for (const [c, , n] of r.items) if (c === "v") vev(r.s, r.s, n, i++);
+  const vev = (a, b, name) => L.push("BEGIN:VEVENT", `UID:${a}-${i++}@haksa-hs`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${a.replace(/-/g, "")}`, `DTEND;VALUE=DATE:${addDays(b, 1).replace(/-/g, "")}`, `SUMMARY:${name.replace(/[,;\\]/g, "\\$&")}`, "END:VEVENT");
+  for (const e of state.events) vev(e.start, e.end || e.start, gradeTag(e) + e.name);
+  for (const x of state.disc) vev(x.date, x.date, x.name);
+  for (const [n, a, b] of vacRanges()) vev(a, b, n);
   L.push("END:VCALENDAR");
   download(baseName() + ".ics", L.join("\r\n"), "text/calendar");
 };
@@ -835,39 +1303,33 @@ $("btnSave").onclick = () => download(baseName() + ".json", JSON.stringify(state
 $("btnLoad").onclick = () => $("fileIn").click();
 $("fileIn").onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
-  try { const s = JSON.parse(await f.text()); if (!s.dates) throw 0; state = Object.assign(DEFAULT_STATE(), s); writeSettings(); save(); render(); toast("불러왔습니다"); }
+  try { const s = JSON.parse(await f.text()); if (!s.dates) throw 0; state = normalize(s); wkMon = null; writeSettings(); save(); render(); toast("불러왔습니다"); }
   catch (_) { toast("올바른 학사일정 파일이 아닙니다"); }
   e.target.value = "";
 };
-$("btnPrint").onclick = () => window.print();
 
-/* ========== 이벤트 바인딩 ========== */
+/* ===== 공통 ===== */
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1800); }
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("active", x === b));
-  document.querySelectorAll(".panel").forEach(p => { const on = p.id === "tab-" + b.dataset.tab; p.hidden = !on; p.classList.toggle("print-on", on); });
+  document.querySelectorAll(".panel").forEach(p => p.hidden = p.id !== "tab-" + b.dataset.tab);
+  if (b.dataset.tab === "docs") renderDoc();
 });
-$("listAllDays").onchange = renderList;
-$("btnGenerate").onclick = () => {
-  if (state.dates.sem1Start && !confirm("현재 일정(재량휴업일·행사 포함)을 지우고 새로 생성할까요?")) return;
-  generate();
-};
+$("btnGenerate").onclick = () => { if (state.dates.sem1Start && !confirm("현재 일정(재량휴업일·행사·시간표 변경 포함)을 지우고 새로 생성할까요?\n정규 시간표와 창체 편성 시수는 유지됩니다.")) return; wkMon = null; generate(); };
 $("btnFit").onclick = fitToTarget;
 document.querySelectorAll("aside input, aside select").forEach(el => el.addEventListener("change", () => {
-  const prevYear = state.year;
-  readSettings();
-  writeSettings();
-  if (state.year !== prevYear) { generate(); return; }
+  const prevYear = state.year; readSettings(); writeSettings();
+  if (state.year !== prevYear) { wkMon = null; generate(); return; }
   save(); render();
 }));
 
-// 초기화
 (function init() {
-  const sel = $("year");
-  for (const y of SUPPORTED.slice(0, -1)) sel.insertAdjacentHTML("beforeend", `<option value="${y}">${y}학년도</option>`);
+  for (const y of YEARS) $("year").insertAdjacentHTML("beforeend", `<option value="${y}">${y}학년도</option>`);
   writeSettings();
   if (!state.dates.sem1Start) generate(); else render();
 })();
+window.__haksa = { get state() { return state; }, get C() { return C; } };
+}
 </script>
 </body>
 </html>
